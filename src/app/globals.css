@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+/*
+ * Colours and type from the screen designs in design/preview/.
+ * Inter carries Latin text and figures; Noto Sans Devanagari carries Hindi.
+ * Both are bundled with the app, so no page waits on another site for a font.
+ */
+@theme {
+  --font-sans:
+    "Inter Variable", "Noto Sans Devanagari Variable", system-ui, sans-serif;
+
+  --color-ground: #f4f6f9;
+  --color-surface: #ffffff;
+  --color-field: #f7f9fb;
+  --color-ink: #17212b;
+  --color-muted: #56616c;
+  --color-line: #e2e7ee;
+  --color-control: #d5dbe3;
+
+  --color-brand: #0e6b6b;
+
+  --color-menu: #121c2a;
+  --color-menu-ink: #d5dce5;
+  --color-menu-soft: #9aa7b2;
+  --color-menu-heading: #8795a6;
+  --color-menu-hover: #1c2a3c;
+
+  --color-note: #fdf0d5;
+  --color-note-ink: #8a5a00;
+
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.06);
+}
+
+html {
+  color-scheme: light;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* On the dark menu a teal ring is hard to see. */
+.on-menu :focus-visible {
+  outline-color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

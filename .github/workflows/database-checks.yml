@@ -1,0 +1,35 @@
+name: Database checks
+
+# Runs on every push and pull request: builds a fresh PostgreSQL 16 database
+# from the migrations and the seed, then runs the smoke test and the
+# invoice-numbering concurrency test. A red run means the change must not merge.
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fresh database, migrations, seed and smoke test
+        run: bash tests/local/run.sh
+      - name: Twenty invoices posted at once take twenty numbers
+        run: bash tests/local/concurrency.sh

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cash and Bank</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0E6B6B}a:hover{color:#0A4F4F}
+nav a:not([aria-current]):hover{background:rgba(255,255,255,.08) !important}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{padding:9px 10px;border-bottom:1px solid #E2E7EE;text-align:left;font-weight:400;vertical-align:top}
+.t thead th{font-size:12px;font-weight:600;color:#475467;background:#F3F5F8;border-bottom:0}
+.t thead th:first-child{border-radius:8px 0 0 8px}.t thead th:last-child{border-radius:0 8px 8px 0}
+.t tbody tr:hover th,.t tbody tr:hover td{background:#FAFBFD}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.t tfoot th,.t tfoot td{border-top:1px solid #E2E7EE;border-bottom:0;font-weight:600}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F4F6F9; color: #17212B; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums">
+
+<div style="flex: 1 0 232px; box-sizing: border-box; background: #121C2A; display: flex; flex-direction: column">
+<dc-import name="Sidebar" active="cashbank" hint-size="232px,640px"></dc-import>
+</div>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 20px">
+<div style="margin: -24px -28px 0">
+<dc-import name="Topbar" page="Cash and Bank" hint-size="100%,61px"></dc-import>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<h1 style="margin: 0; letter-spacing: -0.01em; font-weight: 600; font-size: 26px; flex: 1 1 200px">Cash and Bank</h1>
+<button type="button" onClick="{{ t.transfer }}" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit">Transfer between accounts</button>
+<button type="button" onClick="{{ t.other }}" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit">Other money in or out</button>
+<button type="button" onClick="{{ t.match }}" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit">Match bank statement</button>
+</div>
+
+<section aria-label="Accounts" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 14px">
+<sc-for list="{{ accts }}" as="a" hint-placeholder-count="3">
+<button type="button" onClick="{{ a.pick }}" aria-pressed="{{ a.on }}" style="text-align: left; background: #FFFFFF; border: 2px solid; border-color: {{ a.bd }}; border-radius: 10px; padding: 17px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 6px; font: inherit; color: #17212B">
+<span style="font-size: 12px; font-weight: 600; color: #56616C">{{ a.name }}</span>
+<span style="letter-spacing: -0.01em; font-weight: 600; font-size: 22px">₹{{ a.bal }}</span>
+<span style="font-size: 12px; color: #56616C">Today: in {{ a.tin }}, out {{ a.tout }}</span>
+</button>
+</sc-for>
+<div style="background: #17212B; color: #FFFFFF; border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; font-weight: 600; color: #C7D0D8">All accounts</span>
+<span style="letter-spacing: -0.01em; font-weight: 600; font-size: 22px">₹{{ totalBal }}</span>
+<span style="font-size: 12px; color: #C7D0D8">Opened the day at 8,14,050.00</span>
+</div>
+</section>
+
+<section aria-label="Record a receipt" style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Record a receipt from a customer</h2>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px">
+<div style="flex: 2 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<label for="cb-cust" style="font-size: 12px; font-weight: 600; color: #56616C">Customer</label>
+<select id="cb-cust" value="{{ rCust }}" onChange="{{ onCust }}" style="height: 44px; padding: 0 10px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit"><option value="Dealer A, Jaipur">Dealer A, Jaipur (owes 1,42,300.00)</option><option value="Dealer B, Ahmedabad">Dealer B, Ahmedabad (owes 2,63,200.00)</option><option value="Dealer C, Kota">Dealer C, Kota (owes 1,40,000.00)</option><option value="Dealer D, Udaipur">Dealer D, Udaipur (owes 1,86,300.00)</option></select>
+</div>
+<div style="flex: 1 1 140px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<label for="cb-amt" style="font-size: 12px; font-weight: 600; color: #56616C">Amount ₹</label>
+<input id="cb-amt" type="text" value="{{ rAmt }}" onChange="{{ onAmt }}" placeholder="0.00" style="height: 44px; box-sizing: border-box; width: 100%; padding: 0 10px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit; text-align: right">
+</div>
+<div style="flex: 1 1 160px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<label for="cb-mode" style="font-size: 12px; font-weight: 600; color: #56616C">Received by</label>
+<select id="cb-mode" value="{{ rMode }}" onChange="{{ onMode }}" style="height: 44px; padding: 0 10px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit"><option value="Bank transfer">Bank transfer</option><option value="UPI">UPI</option><option value="Cash">Cash</option></select>
+</div>
+<button type="button" onClick="{{ addReceipt }}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #0E6B6B; color: #FFFFFF; font: inherit; font-weight: 600">Record receipt</button>
+</div>
+<sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="color: #A52A1F; font-weight: 500">{{ rErr }}</div>
+</sc-if>
+<div style="font-size: 13px; color: #56616C">Cash goes to cash in hand, everything else to the current account. Cash of ₹2,00,000 or more from one customer is flagged. The limit is a setting.</div>
+</section>
+
+<section aria-label="Day book" style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 10px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Day book, Sat 26-12-2026</h2>
+<span style="font-size: 13px; color: #56616C">{{ showing }}. Press an account above to see only its entries.</span>
+</div>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 720px">
+<thead><tr><th scope="col" style="width: 17%">Voucher</th><th scope="col" style="width: 37%">Particulars</th><th scope="col" style="width: 22%">Account</th><th scope="col" style="width: 12%; text-align: right">Money in ₹</th><th scope="col" style="width: 12%; text-align: right">Money out ₹</th></tr></thead>
+<tbody>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+<tr><th scope="row" style="white-space: nowrap">{{ r.no }}</th><td><div style="display: flex; flex-direction: column; gap: 2px"><span>{{ r.what }}</span><sc-if value="{{ r.flag }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #A52A1F; font-weight: 600">Cash at or above the limit: flagged for the accountant</span></sc-if></div></td><td>{{ r.acct }}</td><td style="text-align: right">{{ r.tin }}</td><td style="text-align: right">{{ r.tout }}</td></tr>
+</sc-for>
+</tbody>
+<tfoot><tr><th scope="row">Total</th><td><br></td><td><br></td><td style="text-align: right">{{ sumIn }}</td><td style="text-align: right">{{ sumOut }}</td></tr></tfoot>
+</table>
+</div>
+</section>
+
+<sc-if value="{{ hasTip }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: sticky; bottom: 16px; align-self: center; box-sizing: border-box; max-width: 100%; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 16px; border-radius: 8px; background: #17212B; color: #FFFFFF">
+<span>{{ tip }}</span>
+<button type="button" onClick="{{ closeTip }}" style="height: 44px; padding: 0 14px; border: 1px solid #7E8B97; border-radius: 8px; background: #17212B; color: #FFFFFF; font: inherit; font-weight: 600">OK</button>
+</div>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const pick = s.pick || 'all';
+const added = s.added || [];
+const rCust = s.rCust || 'Dealer A, Jaipur';
+const rAmt = s.rAmt || '';
+const rMode = s.rMode || 'Bank transfer';
+const rErr = s.rErr || '';
+const fmt = (n) => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const accounts = [
+{ id: 'cash', name: 'Cash in hand', open: 42500 },
+{ id: 'cur', name: 'Bank, current account', open: 651550 },
+{ id: 'sec', name: 'Bank, second account', open: 120000 }
+];
+const nameOf = { cash: 'Cash in hand', cur: 'Bank, current account', sec: 'Bank, second account' };
+const base = [
+{ no: 'RCT/26-27/0329', what: 'Receipt from Dealer C, Kota', acct: 'cur', amt: 35000 },
+{ no: 'EXP/26-27/0611', what: 'Tea stall, staff tea', acct: 'cash', amt: -350 },
+{ no: 'EXP/26-27/0612', what: 'Diesel for generator, by UPI', acct: 'cur', amt: -2400 },
+{ no: 'EXP/26-27/0613', what: 'Tempo to transporter', acct: 'cash', amt: -1800 },
+{ no: 'EXP/26-27/0614', what: 'Strapping roll and tape', acct: 'cash', amt: -1250 },
+{ no: 'EXP/26-27/0615', what: 'Casual labour, 2 persons', acct: 'cash', amt: -900 }
+];
+const all = base.concat(added);
+const tips = {
+transfer: 'Transfer between accounts: moves money between cash and bank, such as a cash deposit or withdrawal. Not active in this preview.',
+other: 'Other money in or out: owner capital, loans, bank charges and interest, each under its own head. Not active in this preview.',
+match: 'Match bank statement: tick each bank entry against the statement, so unmatched entries stand out. Not active in this preview.'
+};
+const t = {};
+Object.keys(tips).forEach((k) => { t[k] = () => this.setState({ tip: tips[k] }); });
+let totalBal = 0;
+const accts = accounts.map((a) => {
+let tin = 0, tout = 0;
+all.forEach((e) => { if (e.acct === a.id) { if (e.amt > 0) { tin += e.amt; } else { tout -= e.amt; } } });
+const bal = a.open + tin - tout;
+totalBal += bal;
+return {
+name: a.name,
+bal: fmt(bal),
+tin: fmt(tin),
+tout: fmt(tout),
+on: pick === a.id,
+bd: pick === a.id ? '#0E6B6B' : '#E2E7EE',
+pick: () => this.setState({ pick: pick === a.id ? 'all' : a.id })
+};
+});
+const shown = all.filter((e) => pick === 'all' || e.acct === pick);
+let sumIn = 0, sumOut = 0;
+const rows = shown.map((e) => {
+if (e.amt > 0) { sumIn += e.amt; } else { sumOut -= e.amt; }
+return { no: e.no, what: e.what, acct: nameOf[e.acct], tin: e.amt > 0 ? fmt(e.amt) : '', tout: e.amt < 0 ? fmt(-e.amt) : '', flag: !!e.flag };
+});
+return {
+t: t,
+tip: s.tip || '',
+hasTip: !!s.tip,
+closeTip: () => this.setState({ tip: '' }),
+accts: accts,
+totalBal: fmt(totalBal),
+rows: rows,
+sumIn: fmt(sumIn),
+sumOut: fmt(sumOut),
+showing: pick === 'all' ? 'Showing all accounts' : 'Showing ' + nameOf[pick],
+rCust: rCust,
+rAmt: rAmt,
+rMode: rMode,
+rErr: rErr,
+hasErr: !!rErr,
+onCust: (e) => this.setState({ rCust: e.target.value }),
+onAmt: (e) => this.setState({ rAmt: e.target.value, rErr: '' }),
+onMode: (e) => this.setState({ rMode: e.target.value }),
+addReceipt: () => {
+const amt = Math.round(parseFloat(String(rAmt).replace(/,/g, '')) * 100) / 100;
+if (!(amt > 0)) { this.setState({ rErr: 'Enter the amount received, above zero.' }); return; }
+const no = 'RCT/26-27/0' + (330 + added.length);
+const acct = rMode === 'Cash' ? 'cash' : 'cur';
+const entry = { no: no, what: 'Receipt from ' + rCust + ', by ' + (rMode === 'UPI' ? 'UPI' : rMode.toLowerCase()), acct: acct, amt: amt, flag: rMode === 'Cash' && amt >= 200000 };
+this.setState({ added: added.concat([entry]), rAmt: '', rErr: '', tip: 'Receipt ' + no + ' posted: ₹' + fmt(amt) + ' from ' + rCust + ' into ' + nameOf[acct] + '. It is set against the unpaid bills of the customer. Preview only, nothing is saved.' });
+}
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+# Secrets and local settings: never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies and build output
+node_modules/
+.next/
+out/
+dist/
+coverage/
+playwright-report/
+test-results/
+next-env.d.ts
+*.tsbuildinfo
+
+# Local database dumps and backups
+*.dump
+*.sql.gz
+backups/
+
+# Editor and system files
+.DS_Store
+.idea/
+.vscode/
