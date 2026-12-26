@@ -1,0 +1,140 @@
+# Vinay Pumps Factory Management System
+
+A web system that replaces an 18-sheet Excel workbook for a pump factory in
+India: sales, purchases, stock, production, attendance and payroll, daily
+expenses, maintenance, cash and bank. Users are the owner, an accountant and
+shop-floor staff, on desktop and phone, in English and Hindi.
+
+Read this file first in every session. Then read the document for the task in hand.
+
+## Where things are
+
+| Path | What it is |
+| --- | --- |
+| `docs/01-posting-rules.md` | How every document posts to the ledgers. The contract for all functions |
+| `docs/02-gst-rules.md` | GST and non-GST bills, tax arithmetic, registers |
+| `docs/03-acceptance-tests.md` | 60 edge cases and 24 worked scenarios with expected figures |
+| `docs/04-phases.md` | The task list, phase by phase. Work top to bottom |
+| `docs/05-decisions.md` | Settled and open decisions; where the pack overrides the plan |
+| `docs/06-hosting.md` | Where it runs: one Hostinger VPS with self-hosted Supabase; backups |
+| `docs/schema-reference.md` | Every table and column, generated from the database |
+| `design/preview/` | The eleven screens of the clickable preview shown to the owner, as reference for layout, colours and wording |
+| `supabase/migrations/` | The schema. The source of truth |
+| `supabase/seed.sql` | Roles, permissions, units, settings, number series |
+| `tests/local/` | Runs the migrations on plain PostgreSQL and smoke-tests them |
+
+When a document and the SQL disagree, the SQL is right and the document needs fixing.
+
+## Stack
+
+- PostgreSQL on Supabase: database, auth, storage, row-level security.
+  Production is self-hosted Supabase on a Hostinger VPS (`docs/06-hosting.md`),
+  not Supabase's cloud. Use nothing that only the cloud platform offers.
+- Business logic in PostgreSQL functions. The web app never computes a figure
+  that is stored.
+- Next.js with the App Router and TypeScript.
+- pgTAP for database tests (`supabase test db`), Playwright for screens.
+
+Supabase and Next.js change often. Check their current documentation before
+using an API from memory, and prefer the versions the project already pins.
+
+## Commands
+
+```bash
+supabase start                 # local stack
+supabase db reset              # rebuild the local database from migrations and seed
+supabase test db               # pgTAP tests in supabase/tests
+supabase gen types typescript --local > src/lib/database.types.ts
+supabase migration new <name>  # a new migration file
+
+./tests/local/run.sh           # same schema on plain PostgreSQL, plus the smoke test
+./tests/local/concurrency.sh   # twenty postings at once
+psql -X -q -At -d vp_test -f tools/schema_reference.sql > docs/schema-reference.md
+```
+
+## Rules that are never broken
+
+1. **Only posting functions write to a ledger.** `stock_ledger`, `party_ledger`,
+   `cash_ledger`, `stock_layers`, `stock_layer_issues`, `stock_balances`,
+   `receipt_allocations`, `payment_allocations`, `payroll_lines` and
+   `cash_day_closes` are never written from the web app or from a migration's data fix.
+2. **Ledger rows are never updated or deleted.** A correction is a reversing row.
+3. **A posted document is never edited.** It is cancelled by its function, with
+   a reason, and a new one is made.
+4. **Every figure is recomputed in the database at posting.** Totals from the
+   client are display only.
+5. **Every posting function follows the nine steps** in posting rules section 1,
+   and is copied from `post_sales_invoice`.
+6. **No floating point for money or quantity.** Use the `app.amount`, `app.qty`
+   and `app.rate` types in SQL and decimal strings in TypeScript.
+7. **No limit or switch in code.** It goes in `settings`.
+8. **No hard delete of a master.** Set `is_active = false`.
+9. **Every new table** gets `app.add_stamps`, the audit trigger and row-level
+   security, and is added to the map in migration `…000009`. The self-check at
+   the end of that migration must pass.
+10. **Never edit an applied migration.** Add a new one.
+11. **Never expose a function that runs arbitrary SQL**, and never use the
+    service role key in the browser.
+12. **Business dates are plain dates in Indian time.** Use `app.today()`, never
+    `current_date` or the browser's clock, for a date that is stored.
+
+## How to do a task
+
+1. Take the next unchecked task in `docs/04-phases.md`. Do not skip ahead.
+2. Read its rules in `docs/01-posting-rules.md` or `docs/02-gst-rules.md`.
+3. Write the pgTAP tests first, from `docs/03-acceptance-tests.md`, using its
+   exact figures.
+4. Write the function in a new migration. Run `supabase db reset` and
+   `supabase test db`.
+5. Build the screen against the function.
+6. Regenerate types and `docs/schema-reference.md` if the schema changed.
+7. Tick the task. Commit with the task's name.
+
+Done means: its tests pass, `select count(*) from v_health_check` is 0 after
+each test, the smoke and concurrency scripts still pass, and types and lint are clean.
+
+If a rule is unclear or a test figure looks wrong, stop and ask. Do not guess
+and do not change an expected figure to make a test pass.
+
+## Conventions
+
+**Database**
+
+- Tables are plural snake_case. Every document has `doc_no`, `doc_date`,
+  `fy_id`, `status`, `version`.
+- Functions callable from the app live in `public`: `post_x`, `cancel_x`,
+  `warnings_x`. Helpers live in `app`.
+- Functions are `security definer set search_path = public, app`, start with
+  `app.require(module, action)`, and are granted to `authenticated` only.
+- Errors: `raise exception 'CODE: detail'`. Codes are capitals with
+  underscores and never change once used.
+- Lists of allowed values are `check` constraints on `text`, not enum types.
+
+**Web app**
+
+- Server components and server actions by default. Call posting functions
+  through `supabase.rpc`.
+- The client creates the row id (UUID) before the first save, so a retry cannot
+  make a second row.
+- Updates to a draft filter on `id` and `version`. Zero rows changed means
+  someone else saved first: show the conflict.
+- One module maps error codes to messages in English and Hindi. Never show a
+  raw database error.
+- Money prints in Indian grouping (₹12,34,567.00). Dates print as DD-MM-YYYY.
+- Before Post or Cancel, show what it will do, then confirm.
+- Every list has search, filters, a totals row and Excel export. Escape cells
+  that start with `=`, `+`, `-` or `@` on export.
+
+**Screens** follow section 9 of the plan and the preview designs in
+`design/preview/`: a left menu of eleven entries with a top bar; list,
+document form and report page types; Attendance and Daily Expenses must work
+well on a phone; status colours grey Draft, blue Posted,
+amber Part paid or Pending, green Paid or Approved, red Overdue or Cancelled.
+
+## What not to do
+
+- Do not add a table, column or feature that is not in the plan or the task list.
+  Propose it instead.
+- Do not weaken a check, a trigger or a policy to get past an error.
+- Do not put tax advice in the product. Rates and HSN codes are data the
+  accountant confirms.

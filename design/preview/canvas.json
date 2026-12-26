@@ -1,0 +1,176 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-26T10:30:00Z"
+  },
+  "title": "Vinay Pumps Factory Management System: screen preview",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [
+    { "id": "screens", "name": "Screens" },
+    { "id": "parts", "name": "Shared parts" }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1360,
+      "h": 1220,
+      "title": "1. Dashboard",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Invoice.dc.html": {
+      "x": 1440,
+      "y": 0,
+      "w": 1360,
+      "h": 1100,
+      "title": "2. Sales invoice",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Expenses.dc.html": {
+      "x": 2880,
+      "y": 0,
+      "w": 1360,
+      "h": 1160,
+      "title": "3. Daily Expenses",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Stock.dc.html": {
+      "x": 0,
+      "y": 1340,
+      "w": 1360,
+      "h": 1220,
+      "title": "4. Stock on hand",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Production.dc.html": {
+      "x": 1440,
+      "y": 1340,
+      "w": 1360,
+      "h": 920,
+      "title": "5. Production batch",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Attendance.dc.html": {
+      "x": 2880,
+      "y": 1340,
+      "w": 1360,
+      "h": 1080,
+      "title": "6. Attendance",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Purchases.dc.html": {
+      "x": 0,
+      "y": 2680,
+      "w": 1360,
+      "h": 1000,
+      "title": "7. Purchases",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Maintenance.dc.html": {
+      "x": 1440,
+      "y": 2680,
+      "w": 1360,
+      "h": 1120,
+      "title": "8. Maintenance",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "CashBank.dc.html": {
+      "x": 2880,
+      "y": 2680,
+      "w": 1360,
+      "h": 1000,
+      "title": "9. Cash and Bank",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Reports.dc.html": {
+      "x": 0,
+      "y": 3920,
+      "w": 1360,
+      "h": 820,
+      "title": "10. Reports",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Settings.dc.html": {
+      "x": 1440,
+      "y": 3920,
+      "w": 1360,
+      "h": 1320,
+      "title": "11. Settings",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Sidebar.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 232,
+      "h": 710,
+      "title": "Side menu",
+      "page": "parts",
+      "is_interactive": true
+    },
+    "Topbar.dc.html": {
+      "x": 312,
+      "y": 0,
+      "w": 1128,
+      "h": 61,
+      "title": "Top bar",
+      "page": "parts",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Invoice.dc.html",
+    "Expenses.dc.html",
+    "Stock.dc.html",
+    "Production.dc.html",
+    "Attendance.dc.html",
+    "Purchases.dc.html",
+    "Maintenance.dc.html",
+    "CashBank.dc.html",
+    "Reports.dc.html",
+    "Settings.dc.html",
+    "Sidebar.dc.html",
+    "Topbar.dc.html"
+  ],
+  "notes": {
+    "heading": {
+      "x": 0,
+      "y": -300,
+      "text": "Vinay Pumps Factory Management System: screen preview",
+      "kind": "title1",
+      "maxW": 4240
+    },
+    "howto": {
+      "x": -420,
+      "y": 0,
+      "w": 340,
+      "size": "m",
+      "fill": "teal",
+      "text": "Design preview with sample data. Nothing here is live yet.\n\nPress Play on a screen to use it. Every menu item opens a screen. Each button either works on the sample data or says what it does in the full system. Nothing is saved."
+    },
+    "partsnote": {
+      "x": 312,
+      "y": 160,
+      "w": 340,
+      "size": "m",
+      "fill": "gray",
+      "page": "parts",
+      "text": "The side menu and the top bar are shared. Every screen uses these two, so a change made here shows on all eleven screens."
+    }
+  },
+  "designSystems": []
+}
