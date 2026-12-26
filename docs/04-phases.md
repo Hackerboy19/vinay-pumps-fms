@@ -22,7 +22,8 @@ set before first-in-first-out costing and GST were added.
 
 - [x] Create the repository with this pack's `supabase/` folder, `docs/` and
       `CLAUDE.md` (26 December 2026, branch `develop`).
-- [ ] Add the Next.js app (App Router, TypeScript).
+- [x] Add the Next.js app (App Router, TypeScript). Next.js 16, every page
+      under `/en` or `/hi` (26 December 2026).
 - [ ] Buy and set up the Hostinger VPS, then install self-hosted Supabase on
       it and apply the migrations and the seed (`06-hosting.md`).
 - [ ] Nightly database dump copied off the server; one restore tried.
@@ -33,9 +34,16 @@ set before first-in-first-out costing and GST were added.
 - [x] CI on every push: fresh database, migrations, seed, smoke test and
       concurrency test (`.github/workflows/database-checks.yml`). First run
       green on 26 December 2026.
-- [ ] Add pgTAP, type check, lint and Playwright to CI.
+- [x] Lint, type check, unit tests and a production build in CI
+      (`.github/workflows/web-checks.yml`).
+- [ ] Add pgTAP and Playwright to CI.
 - [ ] App shell: sign-in, role-aware left menu, top bar, English and Hindi, a
       single place that turns error codes into messages.
+      Done: left menu of eleven entries, top bar, phone menu, English and
+      Hindi, `src/lib/errors.ts`, `src/lib/format.ts`.
+      Left, all needing the database: sign-in, hiding menu entries by role,
+      and the search, financial-year chip, alerts bell and account menu in
+      the top bar.
 - [ ] Sign-in with password for all; one-time code as well for Owner and Accountant.
 - [ ] Setup screens: company profile, users and roles, settings, number series
       (with starting numbers), financial years, lock and unlock month.

@@ -37,6 +37,10 @@ When a document and the SQL disagree, the SQL is right and the document needs fi
 
 Supabase and Next.js change often. Check their current documentation before
 using an API from memory, and prefer the versions the project already pins.
+This is Next.js 16 with Cache Components on: `proxy.ts` replaces
+`middleware.ts`, `params` and `cookies()` are promises, and several route
+segment options are gone. Its own guides ship in `node_modules/next/dist/docs/`;
+read the relevant one first.
 
 ## Commands
 
@@ -46,6 +50,12 @@ supabase db reset              # rebuild the local database from migrations and 
 supabase test db               # pgTAP tests in supabase/tests
 supabase gen types typescript --local > src/lib/database.types.ts
 supabase migration new <name>  # a new migration file
+
+npm run dev                    # the web app on http://localhost:3000
+npm run lint                   # ESLint
+npm run typecheck              # route types, then tsc
+npm test                       # unit tests (Vitest), files named *.test.ts
+npm run build                  # production build
 
 ./tests/local/run.sh           # same schema on plain PostgreSQL, plus the smoke test
 ./tests/local/concurrency.sh   # twenty postings at once
@@ -118,9 +128,15 @@ and do not change an expected figure to make a test pass.
   make a second row.
 - Updates to a draft filter on `id` and `version`. Zero rows changed means
   someone else saved first: show the conflict.
-- One module maps error codes to messages in English and Hindi. Never show a
-  raw database error.
+- One module maps error codes to messages in English and Hindi:
+  `src/lib/errors.ts`. Never show a raw database error. A new code in a
+  migration needs its words there, or `npm test` fails.
 - Money prints in Indian grouping (₹12,34,567.00). Dates print as DD-MM-YYYY.
+  Use `formatMoney`, `formatQty`, `formatRate` and `formatDate` from
+  `src/lib/format.ts`. They take decimal strings and never round.
+- Every page lives under its language, `/en/...` or `/hi/...`
+  (`src/app/[lang]/`). All wording goes in `src/lib/i18n/en.ts` and `hi.ts`,
+  never in a component. A key missing from `hi.ts` is a type error.
 - Before Post or Cancel, show what it will do, then confirm.
 - Every list has search, filters, a totals row and Excel export. Escape cells
   that start with `=`, `+`, `-` or `@` on export.

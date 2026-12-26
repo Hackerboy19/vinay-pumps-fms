@@ -10,6 +10,7 @@ maintenance, cash and bank. In English and Hindi, on desktop and phone.
 | --- | --- |
 | Database schema (63 tables, guards, audit trail, access rules) | Written and tested on PostgreSQL 16 |
 | Posting functions | 2 written and tested: post and cancel a sales invoice. The rest are specified in `docs/01-posting-rules.md`, not written |
+| Web app | The frame is built: left menu, top bar, phone menu, English and Hindi. It shows no data yet |
 | Screens | Eleven designed as a clickable preview for the owner. None built in the real app yet |
 | Server | Not bought yet. See `docs/06-hosting.md` |
 
@@ -31,12 +32,33 @@ https://claude.ai/artifact/8yGwh5azpEsG3h1x4Txcor#play-Main
 | `docs/06-hosting.md` | Where it will run, and how it is backed up |
 | `docs/schema-reference.md` | Every table and column, generated from the database |
 | `design/preview/` | The screen designs behind the clickable preview, as reference |
+| `src/app/[lang]/` | The web app's pages, one copy per language |
+| `src/components/` | The left menu, top bar and other shared parts |
+| `src/lib/i18n/` | All wording, in English (`en.ts`) and Hindi (`hi.ts`) |
+| `src/lib/format.ts` | How money, quantities and dates print |
+| `src/lib/errors.ts` | Turns each database error code into words in both languages |
 | `tests/local/` | Scripts that build the database from scratch and test it |
 
 ## Branches
 
-- `develop`: work in progress. Every push runs the database checks.
+- `develop`: work in progress. Every push runs the database checks and the
+  web app checks.
 - `main`: what has been reviewed and released.
+
+## Running the web app
+
+With Node.js 22 installed:
+
+```bash
+npm ci          # install the exact versions in package-lock.json
+npm run dev     # http://localhost:3000, which opens /en or /hi
+```
+
+Before a push:
+
+```bash
+npm run lint && npm run typecheck && npm test && npm run build
+```
 
 ## Running the database checks
 
