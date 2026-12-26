@@ -30,9 +30,9 @@ set before first-in-first-out costing and GST were added.
 - [ ] Generate TypeScript types from the database; commit them.
 - [ ] Add pgTAP. Port `tests/local/smoke.sql` to pgTAP files under `supabase/tests/`.
 - [ ] Add Playwright with one sign-in test.
-- [ ] CI on every push: fresh database, migrations, seed, smoke test and
-      concurrency test (`.github/workflows/database-checks.yml`). Written; tick
-      when the first run on GitHub is green.
+- [x] CI on every push: fresh database, migrations, seed, smoke test and
+      concurrency test (`.github/workflows/database-checks.yml`). First run
+      green on 26 December 2026.
 - [ ] Add pgTAP, type check, lint and Playwright to CI.
 - [ ] App shell: sign-in, role-aware left menu, top bar, English and Hindi, a
       single place that turns error codes into messages.
