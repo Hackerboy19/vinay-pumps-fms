@@ -1,7 +1,7 @@
 # GST rules
 
-How the system treats GST. The company is GST-registered, and each bill is
-generated as GST or non-GST.
+How the system treats GST. Each company says in its profile whether it is
+GST-registered (Vinay Pumps is), and each bill is generated as GST or non-GST.
 
 These rules are how the software behaves. They are not tax advice: the company's
 chartered accountant confirms rates, HSN codes and which sales may go on a

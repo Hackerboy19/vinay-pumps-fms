@@ -20,6 +20,18 @@ export const errorMessages = {
     en: "This record was not found. It may have been removed.",
     hi: "यह रिकॉर्ड नहीं मिला। हो सकता है इसे हटा दिया गया हो।",
   },
+  NO_ACTIVE_COMPANY: {
+    en: "Choose a company to work in. If you already have, you may no longer be a member of it.",
+    hi: "काम करने के लिए कंपनी चुनें। अगर पहले से चुनी है, तो हो सकता है अब आप उसके सदस्य न हों।",
+  },
+  COMPANY_READ_ONLY: {
+    en: "This company is in view-only mode. You can view and export, but not add or change anything.",
+    hi: "यह कंपनी अभी सिर्फ़ देखने के मोड में है। आप देख और एक्सपोर्ट कर सकते हैं, पर कुछ जोड़ या बदल नहीं सकते।",
+  },
+  MODULE_OFF: {
+    en: "This part of the system is not switched on for your company.",
+    hi: "सिस्टम का यह हिस्सा आपकी कंपनी के लिए चालू नहीं है।",
+  },
 
   // Document state
   NOT_DRAFT: {
@@ -115,6 +127,10 @@ export const errorMessages = {
   NO_COMPANY: {
     en: "Set up the company profile in Settings first.",
     hi: "पहले सेटिंग्स में कंपनी की जानकारी भरें।",
+  },
+  ALREADY_SET_UP: {
+    en: "This company already has its starter data.",
+    hi: "इस कंपनी का शुरुआती डेटा पहले से बना हुआ है।",
   },
   NO_NUMBER_SERIES: {
     en: "No number series is set up for this document. Add it in Settings.",

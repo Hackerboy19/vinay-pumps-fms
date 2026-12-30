@@ -5,6 +5,11 @@ India: sales, purchases, stock, production, attendance and payroll, daily
 expenses, maintenance, cash and bank. Users are the owner, an accountant and
 shop-floor staff, on desktop and phone, in English and Hindi.
 
+It is built to be sold to many factories. Every client is a company, all
+companies share one database, and no company may ever see another's data.
+Vinay Pumps is the first company. Read `docs/07-companies.md` before touching
+the database.
+
 Read this file first in every session. Then read the document for the task in hand.
 
 ## Where things are
@@ -17,11 +22,12 @@ Read this file first in every session. Then read the document for the task in ha
 | `docs/04-phases.md` | The task list, phase by phase. Work top to bottom |
 | `docs/05-decisions.md` | Settled and open decisions; where the pack overrides the plan |
 | `docs/06-hosting.md` | Where it runs: one Hostinger VPS with self-hosted Supabase; backups |
+| `docs/07-companies.md` | Many companies in one database: how they are kept apart, and the rules for new tables, functions and views |
 | `docs/schema-reference.md` | Every table and column, generated from the database |
 | `design/preview/` | The eleven screens of the clickable preview shown to the owner, as reference for layout, colours and wording |
 | `supabase/migrations/` | The schema. The source of truth |
-| `supabase/seed.sql` | Roles, permissions, units, settings, number series |
-| `tests/local/` | Runs the migrations on plain PostgreSQL and smoke-tests them |
+| `supabase/seed.sql` | Empty. A company's starter data is written by `public.create_company` (migration `…000012`) |
+| `tests/local/` | Runs the migrations on plain PostgreSQL with two companies: smoke test, separation tests, concurrency test, fault test |
 
 When a document and the SQL disagree, the SQL is right and the document needs fixing.
 
@@ -57,8 +63,9 @@ npm run typecheck              # route types, then tsc
 npm test                       # unit tests (Vitest), files named *.test.ts
 npm run build                  # production build
 
-./tests/local/run.sh           # same schema on plain PostgreSQL, plus the smoke test
-./tests/local/concurrency.sh   # twenty postings at once
+./tests/local/run.sh           # same schema on plain PostgreSQL, two companies, smoke and separation tests
+./tests/local/concurrency.sh   # twenty postings at once in each company
+./tests/local/faults.sh        # breaks the separation on purpose; the tests must fail each time
 psql -X -q -At -d vp_test -f tools/schema_reference.sql > docs/schema-reference.md
 ```
 
@@ -80,13 +87,32 @@ psql -X -q -At -d vp_test -f tools/schema_reference.sql > docs/schema-reference.
 7. **No limit or switch in code.** It goes in `settings`.
 8. **No hard delete of a master.** Set `is_active = false`.
 9. **Every new table** gets `app.add_stamps`, the audit trigger and row-level
-   security, and is added to the map in migration `…000009`. The self-check at
-   the end of that migration must pass.
+   security written the way the map in migration `…000009` writes it. The
+   self-check, `select app.self_check();`, must pass.
 10. **Never edit an applied migration.** Add a new one.
 11. **Never expose a function that runs arbitrary SQL**, and never use the
     service role key in the browser.
 12. **Business dates are plain dates in Indian time.** Use `app.today()`, never
     `current_date` or the browser's clock, for a date that is stored.
+
+Rules that keep companies apart (`docs/07-companies.md`):
+
+13. **Every table belongs to a company.** `app.add_stamps` adds `company_id`.
+    Only `users`, `companies` and `platform_staff` are shared.
+14. **Every link between two company tables carries the company:**
+    `foreign key (company_id, x_id) references x (company_id, id)`.
+15. **Every uniqueness rule starts with `company_id`.**
+16. **Every row rule tests `company_id = (select app.current_company_id())`**
+    before it looks at the role.
+17. **A posting function tests the company itself.** It passes every row rule,
+    so it reads its header with `app.in_company(company_id)`, then passes the
+    document's `company_id` to every helper and writes it on every ledger row.
+18. **Every view carries `company_id`** and is `security_invoker`.
+19. **The company comes from `app.current_company_id()` only.** Never take a
+    company id from a parameter or a row sent by the client to decide whose
+    data to act on. Never expose the `app` schema through the API.
+20. **Every migration that adds a table ends with `select app.self_check();`**
+    It raises if rules 13 to 16 are broken.
 
 ## How to do a task
 
@@ -103,6 +129,10 @@ psql -X -q -At -d vp_test -f tools/schema_reference.sql > docs/schema-reference.
 Done means: its tests pass, `select count(*) from v_health_check` is 0 after
 each test, the smoke and concurrency scripts still pass, and types and lint are clean.
 
+Every database test uses two companies, and proves that the second can neither
+see nor change what the test did in the first (`tests/local/separation.sql`
+shows the pattern).
+
 If a rule is unclear or a test figure looks wrong, stop and ask. Do not guess
 and do not change an expected figure to make a test pass.
 
@@ -116,6 +146,8 @@ and do not change an expected figure to make a test pass.
   `warnings_x`. Helpers live in `app`.
 - Functions are `security definer set search_path = public, app`, start with
   `app.require(module, action)`, and are granted to `authenticated` only.
+  Revoke from `public` and `anon` by name: a new function is open to everyone
+  until told otherwise.
 - Errors: `raise exception 'CODE: detail'`. Codes are capitals with
   underscores and never change once used.
 - Lists of allowed values are `check` constraints on `text`, not enum types.
@@ -124,6 +156,9 @@ and do not change an expected figure to make a test pass.
 
 - Server components and server actions by default. Call posting functions
   through `supabase.rpc`.
+- Every request to the database carries the header `x-company-id`: the company
+  the person chose. One place creates the Supabase client and sets it. No
+  header means no rows, by design.
 - The client creates the row id (UUID) before the first save, so a retry cannot
   make a second row.
 - Updates to a draft filter on `id` and `version`. Zero rows changed means

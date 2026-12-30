@@ -28,6 +28,12 @@ cloud (a monthly charge in US dollars; the owner prefers everything at Hostinger
   `.env` file on the server. They are never committed and never pasted into chat.
 - Migrations are applied in order from `supabase/migrations/`. An applied
   migration is never edited.
+- The API exposes the `public` schema only. The `app` schema holds helpers
+  that take a company as an argument; it is never added to the exposed schemas.
+- The API gateway must pass the `x-company-id` request header through to the
+  database. It names the company a request works in (`07-companies.md`).
+- Files in storage live under a folder named with their company's id, and the
+  storage rule checks that id against the user's memberships.
 
 ## Backups
 

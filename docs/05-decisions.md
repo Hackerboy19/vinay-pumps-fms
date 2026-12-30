@@ -18,6 +18,18 @@ What is settled, what is still open, and where this pack changed the plan.
 | Exports | Registers and reports download as Excel files for the accountant | Phase 1 onwards |
 | Code | GitHub repository `Hackerboy19/vinay-pumps-fms`; work goes to `develop`, releases to `main`; every push runs the database checks | `.github/workflows/database-checks.yml` |
 
+## Settled on 30 December 2026: one system for many companies
+
+| Decision | Answer | Where it lives |
+| --- | --- | --- |
+| Who the system is for | Vinay Pumps first, then other factories. The developer states that he owns the code and may sell it to others | `07-companies.md` |
+| How companies share it | One database. Every business row carries `company_id`; nothing is shared between companies | Migrations `…000001` and `…000009` |
+| How a request names its company | The `x-company-id` request header, accepted only when the signed-in user is an active member of that company | `app.current_company_id()` |
+| Roles, permissions, settings, number series, financial years | Each company has its own | `app.seed_company` |
+| A person in several companies | Allowed, with a role in each | `company_members` |
+| A company that stops paying | Becomes view-only, then closed. Its data is never deleted for non-payment | `companies.status` |
+| Starter data | Written when a company is created; `seed.sql` is empty | `public.create_company` |
+
 ## Open, with the default the build follows
 
 Each default is a setting or a seed value, so changing it later needs no code change.
@@ -34,9 +46,10 @@ Each default is a setting or a seed value, so changing it later needs no code ch
 | 8 | Expense approval threshold and who closes the day | Above ₹5,000 needs approval; the cashier closes | `settings.expense_approval_threshold` |
 | 9 | Go-live date and source of opening balances | 1 April 2027 | Phase 5 |
 | 10 | Hosting | Settled above: Hostinger VPS | Phase 0 |
-| 11 | State of registration | Rajasthan (08) | `company.state_code` |
-| 12 | Is the company a registered micro or small enterprise | Not printed on bills | `company.udyam_no` |
+| 11 | State of registration | Rajasthan (08) | `companies.state_code` |
+| 12 | Is the company a registered micro or small enterprise | Not printed on bills | `companies.udyam_no` |
 | 13 | Internet reliability at the factory | Drafts offline, posting online | Phase 4 |
+| 14 | Where the database runs, now that it serves many companies: our own server, or a managed Supabase project in India | Unchanged until decided: the Hostinger VPS plan | `06-hosting.md`. To settle before the first company goes live; it does not hold up development |
 
 For the accountant to confirm before go-live: the GST rate and HSN code of each
 item; which sales, if any, may go on a non-GST bill; how non-GST bills already
@@ -62,3 +75,7 @@ the rule. The SQL and these documents win over the plan document where they diff
 | 11 | Expense category Maintenance added to the workbook's nine | Paying for a maintenance job creates an expense voucher |
 | 12 | Cancel is allowed only while the document's month is open; the reversal carries the document's date | Month totals stay stable once a month is locked |
 | 13 | Estimate revised from 12 to about 15 weeks | First-in-first-out and GST were added after the first estimate |
+| 14 | 66 tables, not 63: the single-row `company` became `companies`, and `company_members`, `company_modules` and `platform_staff` were added. Every other table gained `company_id` | The system is sold to many companies |
+| 15 | A person's role and employee record moved from `users` to `company_members` | A person can belong to several companies, with a role in each |
+| 16 | Three new error codes: `NO_ACTIVE_COMPANY`, `COMPANY_READ_ONLY`, `MODULE_OFF`. A user who is switched off now gets `NO_ACTIVE_COMPANY` from a function, not `NOT_ALLOWED` | The person is told the real reason |
+| 17 | The twelve migration files were edited in place on 30 December 2026 | No database had been built from them yet. From the first real database on, a migration is never edited |

@@ -3,27 +3,8 @@
 Generated from the database after all migrations ran. Do not edit by hand:
 change a migration, then run `tools/schema_reference.sql` again.
 
-63 tables. Types: `amount` = numeric(14,2), `qty` = numeric(14,3), `rate` = numeric(14,4), `pct` = numeric(5,2) from 0 to 100.
+66 tables. Types: `amount` = numeric(14,2), `qty` = numeric(14,3), `rate` = numeric(14,4), `pct` = numeric(5,2) from 0 to 100.
 
-
-## roles
-
-| Column | Type | Required | Default or rule |
-| --- | --- | --- | --- |
-| `id` | uuid | yes | default `gen_random_uuid()` |
-| `code` | text | yes |  |
-| `name` | text | yes |  |
-| `created_at` | timestamp with time zone | yes | default `now()` |
-| `created_by` | uuid |  | default `app.uid()` |
-| `updated_at` | timestamp with time zone | yes | default `now()` |
-| `updated_by` | uuid |  | default `app.uid()` |
-
-- Primary key: `PRIMARY KEY (id)`
-- Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (code)`
-- Check: `CHECK ((code = ANY (ARRAY['owner'::text, 'accountant'::text, 'store'::text, 'production'::text, 'hr'::text, 'sales'::text, 'viewer'::text])))`
-- Triggers: `trg_audit`, `trg_touch`
 
 ## users
 
@@ -33,8 +14,6 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `full_name` | text | yes |  |
 | `phone` | text |  |  |
 | `language` | text | yes | default `'en'::text` |
-| `role_id` | uuid | yes |  |
-| `employee_id` | uuid |  |  |
 | `is_active` | boolean | yes | default `true` |
 | `created_at` | timestamp with time zone | yes | default `now()` |
 | `created_by` | uuid |  | default `app.uid()` |
@@ -43,46 +22,19 @@ change a migration, then run `tools/schema_reference.sql` again.
 
 - Primary key: `PRIMARY KEY (id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (employee_id) REFERENCES employees(id)`
 - Foreign key: `FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE RESTRICT`
-- Foreign key: `FOREIGN KEY (role_id) REFERENCES roles(id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
 - Check: `CHECK ((btrim(full_name) <> ''::text))`
 - Check: `CHECK ((language = ANY (ARRAY['en'::text, 'hi'::text])))`
 - Check: `CHECK ((phone ~ '^\+91[6-9][0-9]{9}$'::text))`
 - Triggers: `trg_audit`, `trg_touch`
 
-## role_permissions
+## companies
 
 | Column | Type | Required | Default or rule |
 | --- | --- | --- | --- |
 | `id` | uuid | yes | default `gen_random_uuid()` |
-| `role_id` | uuid | yes |  |
-| `module` | text | yes |  |
-| `can_view` | boolean | yes | default `false` |
-| `can_create` | boolean | yes | default `false` |
-| `can_approve` | boolean | yes | default `false` |
-| `can_cancel` | boolean | yes | default `false` |
-| `own_only` | boolean | yes | default `false` |
-| `created_at` | timestamp with time zone | yes | default `now()` |
-| `created_by` | uuid |  | default `app.uid()` |
-| `updated_at` | timestamp with time zone | yes | default `now()` |
-| `updated_by` | uuid |  | default `app.uid()` |
-
-- Primary key: `PRIMARY KEY (id)`
-- Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE`
-- Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (role_id, module)`
-- Check: `CHECK ((can_view OR (NOT (can_create OR can_approve OR can_cancel))))`
-- Check: `CHECK ((module = ANY (ARRAY['masters_parties'::text, 'masters_items'::text, 'masters_employees'::text, 'masters_other'::text, 'sales'::text, 'receipts_payments'::text, 'purchases'::text, 'dispatch'::text, 'stock'::text, 'production'::text, 'attendance'::text, 'payroll'::text, 'expenses'::text, 'maintenance'::text, 'cash_bank'::text, 'reports'::text, 'admin'::text])))`
-- Triggers: `trg_audit`, `trg_touch`
-
-## company
-
-| Column | Type | Required | Default or rule |
-| --- | --- | --- | --- |
-| `id` | boolean | yes | default `true` |
+| `status` | text | yes | default `'trial'::text` |
 | `legal_name` | text | yes |  |
 | `trade_name` | text |  |  |
 | `address_line1` | text | yes |  |
@@ -114,12 +66,130 @@ change a migration, then run `tools/schema_reference.sql` again.
 - Check: `CHECK (((NOT gst_registered) OR (gstin IS NOT NULL)))`
 - Check: `CHECK (((gstin IS NULL) OR ("left"(gstin, 2) = (state_code)::text)))`
 - Check: `CHECK (((gstin IS NULL) OR app.gstin_ok(gstin)))`
-- Check: `CHECK (id)`
 - Check: `CHECK ((btrim(legal_name) <> ''::text))`
 - Check: `CHECK ((pan ~ '^[A-Z]{5}[0-9]{4}[A-Z]$'::text))`
 - Check: `CHECK ((pincode ~ '^[1-9][0-9]{5}$'::text))`
 - Check: `CHECK ((state_code ~ '^[0-9]{2}$'::text))`
+- Check: `CHECK ((status = ANY (ARRAY['trial'::text, 'active'::text, 'past_due'::text, 'read_only'::text, 'closed'::text])))`
 - Check: `CHECK ((udyam_no ~ '^UDYAM-[A-Z]{2}-[0-9]{2}-[0-9]{7}$'::text))`
+- Triggers: `trg_audit`, `trg_touch`
+
+## roles
+
+| Column | Type | Required | Default or rule |
+| --- | --- | --- | --- |
+| `id` | uuid | yes | default `gen_random_uuid()` |
+| `code` | text | yes |  |
+| `name` | text | yes |  |
+| `created_at` | timestamp with time zone | yes | default `now()` |
+| `created_by` | uuid |  | default `app.uid()` |
+| `updated_at` | timestamp with time zone | yes | default `now()` |
+| `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
+
+- Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
+- Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
+- Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
+- Unique: `UNIQUE (company_id, code)`
+- Unique: `UNIQUE (company_id, id)`
+- Check: `CHECK ((code = ANY (ARRAY['owner'::text, 'accountant'::text, 'store'::text, 'production'::text, 'hr'::text, 'sales'::text, 'viewer'::text])))`
+- Triggers: `trg_audit`, `trg_touch`
+
+## company_members
+
+| Column | Type | Required | Default or rule |
+| --- | --- | --- | --- |
+| `id` | uuid | yes | default `gen_random_uuid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
+| `user_id` | uuid | yes |  |
+| `role_id` | uuid | yes |  |
+| `employee_id` | uuid |  |  |
+| `is_active` | boolean | yes | default `true` |
+| `created_at` | timestamp with time zone | yes | default `now()` |
+| `created_by` | uuid |  | default `app.uid()` |
+| `updated_at` | timestamp with time zone | yes | default `now()` |
+| `updated_by` | uuid |  | default `app.uid()` |
+
+- Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
+- Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
+- Foreign key: `FOREIGN KEY (company_id, employee_id) REFERENCES employees(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, role_id) REFERENCES roles(company_id, id)`
+- Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
+- Foreign key: `FOREIGN KEY (user_id) REFERENCES users(id)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, user_id)`
+- Triggers: `trg_audit`, `trg_touch`
+
+## company_modules
+
+| Column | Type | Required | Default or rule |
+| --- | --- | --- | --- |
+| `id` | uuid | yes | default `gen_random_uuid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
+| `module` | text | yes |  |
+| `is_on` | boolean | yes | default `true` |
+| `created_at` | timestamp with time zone | yes | default `now()` |
+| `created_by` | uuid |  | default `app.uid()` |
+| `updated_at` | timestamp with time zone | yes | default `now()` |
+| `updated_by` | uuid |  | default `app.uid()` |
+
+- Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
+- Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
+- Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, module)`
+- Check: `CHECK ((module = ANY (ARRAY['masters_parties'::text, 'masters_items'::text, 'masters_employees'::text, 'masters_other'::text, 'sales'::text, 'receipts_payments'::text, 'purchases'::text, 'dispatch'::text, 'stock'::text, 'production'::text, 'attendance'::text, 'payroll'::text, 'expenses'::text, 'maintenance'::text, 'cash_bank'::text, 'reports'::text, 'admin'::text])))`
+- Triggers: `trg_audit`, `trg_touch`
+
+## platform_staff
+
+| Column | Type | Required | Default or rule |
+| --- | --- | --- | --- |
+| `user_id` | uuid | yes |  |
+| `staff_role` | text | yes | default `'support'::text` |
+| `is_active` | boolean | yes | default `true` |
+| `created_at` | timestamp with time zone | yes | default `now()` |
+| `created_by` | uuid |  | default `app.uid()` |
+| `updated_at` | timestamp with time zone | yes | default `now()` |
+| `updated_by` | uuid |  | default `app.uid()` |
+
+- Primary key: `PRIMARY KEY (user_id)`
+- Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
+- Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
+- Foreign key: `FOREIGN KEY (user_id) REFERENCES users(id)`
+- Check: `CHECK ((staff_role = ANY (ARRAY['admin'::text, 'support'::text])))`
+- Triggers: `trg_audit`, `trg_touch`
+
+## role_permissions
+
+| Column | Type | Required | Default or rule |
+| --- | --- | --- | --- |
+| `id` | uuid | yes | default `gen_random_uuid()` |
+| `role_id` | uuid | yes |  |
+| `module` | text | yes |  |
+| `can_view` | boolean | yes | default `false` |
+| `can_create` | boolean | yes | default `false` |
+| `can_approve` | boolean | yes | default `false` |
+| `can_cancel` | boolean | yes | default `false` |
+| `own_only` | boolean | yes | default `false` |
+| `created_at` | timestamp with time zone | yes | default `now()` |
+| `created_by` | uuid |  | default `app.uid()` |
+| `updated_at` | timestamp with time zone | yes | default `now()` |
+| `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
+
+- Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
+- Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
+- Foreign key: `FOREIGN KEY (company_id, role_id) REFERENCES roles(company_id, id) ON DELETE CASCADE`
+- Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, role_id, module)`
+- Check: `CHECK ((can_view OR (NOT (can_create OR can_approve OR can_cancel))))`
+- Check: `CHECK ((module = ANY (ARRAY['masters_parties'::text, 'masters_items'::text, 'masters_employees'::text, 'masters_other'::text, 'sales'::text, 'receipts_payments'::text, 'purchases'::text, 'dispatch'::text, 'stock'::text, 'production'::text, 'attendance'::text, 'payroll'::text, 'expenses'::text, 'maintenance'::text, 'cash_bank'::text, 'reports'::text, 'admin'::text])))`
 - Triggers: `trg_audit`, `trg_touch`
 
 ## financial_years
@@ -136,15 +206,17 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (end_date)`
-- Unique: `UNIQUE (label)`
-- Unique: `UNIQUE (short_label)`
-- Unique: `UNIQUE (start_date)`
-- Exclusion: `EXCLUDE USING gist (daterange(start_date, end_date, '[]'::text) WITH &&)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, end_date)`
+- Unique: `UNIQUE (company_id, label)`
+- Unique: `UNIQUE (company_id, short_label)`
+- Unique: `UNIQUE (company_id, start_date)`
 - Check: `CHECK ((end_date = (((start_date + '1 year'::interval) - '1 day'::interval))::date))`
 - Check: `CHECK ((label ~ '^[0-9]{4}-[0-9]{2}$'::text))`
 - Check: `CHECK ((short_label ~ '^[0-9]{2}-[0-9]{2}$'::text))`
@@ -164,13 +236,16 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (fy_id) REFERENCES financial_years(id)`
+- Foreign key: `FOREIGN KEY (company_id, fy_id) REFERENCES financial_years(company_id, id)`
 - Foreign key: `FOREIGN KEY (locked_by) REFERENCES users(id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (month)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, month)`
 - Check: `CHECK ((EXTRACT(day FROM month) = (1)::numeric))`
 - Triggers: `trg_audit`, `trg_touch`
 
@@ -188,13 +263,16 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (fy_id) REFERENCES financial_years(id)`
+- Foreign key: `FOREIGN KEY (company_id, fy_id) REFERENCES financial_years(company_id, id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (doc_type, fy_id)`
-- Unique: `UNIQUE (prefix, fy_id)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, doc_type, fy_id)`
+- Unique: `UNIQUE (company_id, prefix, fy_id)`
 - Check: `CHECK ((doc_type = ANY (ARRAY['opening'::text, 'gst_invoice'::text, 'non_gst_invoice'::text, 'receipt'::text, 'dispatch'::text, 'sales_return'::text, 'purchase_bill'::text, 'supplier_payment'::text, 'purchase_return'::text, 'production_batch'::text, 'stock_adjustment'::text, 'expense'::text, 'maintenance_job'::text, 'transfer'::text, 'other_cash'::text, 'advance'::text, 'salary_payment'::text])))`
 - Check: `CHECK ((next_no > 0))`
 - Check: `CHECK (((pad >= 3) AND (pad <= 6)))`
@@ -212,8 +290,10 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
-- Primary key: `PRIMARY KEY (key)`
+- Primary key: `PRIMARY KEY (company_id, key)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
 - Check: `CHECK ((key ~ '^[a-z][a-z0-9_]*$'::text))`
@@ -225,6 +305,7 @@ change a migration, then run `tools/schema_reference.sql` again.
 | --- | --- | --- | --- |
 | `id` | bigint | yes |  |
 | `logged_at` | timestamp with time zone | yes | default `clock_timestamp()` |
+| `company_id` | uuid |  |  |
 | `user_id` | uuid |  |  |
 | `table_name` | text | yes |  |
 | `row_id` | text | yes |  |
@@ -234,6 +315,7 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `reason` | text |  |  |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (user_id) REFERENCES users(id)`
 - Check: `CHECK ((action = ANY (ARRAY['insert'::text, 'update'::text, 'delete'::text, 'post'::text, 'cancel'::text, 'approve'::text, 'reject'::text, 'lock'::text, 'unlock'::text, 'login'::text, 'export'::text, 'import'::text])))`
 - Triggers: `trg_forbid_change`, `trg_forbid_truncate`
@@ -251,10 +333,13 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `size_bytes` | integer | yes |  |
 | `uploaded_at` | timestamp with time zone | yes | default `now()` |
 | `uploaded_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (uploaded_by) REFERENCES users(id)`
-- Unique: `UNIQUE (file_path)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, file_path)`
 - Check: `CHECK ((mime_type = ANY (ARRAY['image/jpeg'::text, 'image/png'::text, 'application/pdf'::text])))`
 - Check: `CHECK (((size_bytes >= 1) AND (size_bytes <= 5242880)))`
 - Triggers: `trg_audit`
@@ -271,12 +356,15 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (code)`
-- Unique: `UNIQUE (name)`
+- Unique: `UNIQUE (company_id, code)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, name)`
 - Check: `CHECK ((code ~ '^[A-Z]{2,5}$'::text))`
 - Check: `CHECK ((decimals = ANY (ARRAY[0, 2, 3])))`
 - Triggers: `trg_audit`, `trg_touch`
@@ -294,12 +382,15 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (code)`
-- Unique: `UNIQUE (name)`
+- Unique: `UNIQUE (company_id, code)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, name)`
 - Check: `CHECK ((code ~ '^[A-Z0-9_]{2,12}$'::text))`
 - Check: `CHECK ((type = ANY (ARRAY['raw_store'::text, 'shop_floor'::text, 'finished_store'::text, 'rejected'::text])))`
 - Triggers: `trg_audit`, `trg_touch`
@@ -339,11 +430,14 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (code)`
+- Unique: `UNIQUE (company_id, code)`
+- Unique: `UNIQUE (company_id, id)`
 - Check: `CHECK ((alt_phone ~ '^\+91[6-9][0-9]{9}$'::text))`
 - Check: `CHECK ((is_customer OR is_supplier OR is_transporter OR is_service_provider))`
 - Check: `CHECK (((gst_treatment = 'registered'::text) = (gstin IS NOT NULL)))`
@@ -364,8 +458,8 @@ change a migration, then run `tools/schema_reference.sql` again.
 - Check: `CHECK ((pincode ~ '^[1-9][0-9]{5}$'::text))`
 - Check: `CHECK ((state_code ~ '^[0-9]{2}$'::text))`
 - Check: `CHECK ((udyam_no ~ '^UDYAM-[A-Z]{2}-[0-9]{2}-[0-9]{7}$'::text))`
-- Unique index: `(name_key)`
-- Unique index: `(gstin) WHERE (gstin IS NOT NULL)`
+- Unique index: `(company_id, name_key)`
+- Unique index: `(company_id, gstin) WHERE (gstin IS NOT NULL)`
 - Triggers: `trg_audit`, `trg_touch`
 
 ## items
@@ -392,12 +486,15 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (unit_id) REFERENCES units(id)`
+- Foreign key: `FOREIGN KEY (company_id, unit_id) REFERENCES units(company_id, id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (code)`
+- Unique: `UNIQUE (company_id, code)`
+- Unique: `UNIQUE (company_id, id)`
 - Check: `CHECK (((tax_category = 'taxable'::text) OR ((gst_rate)::numeric = (0)::numeric)))`
 - Check: `CHECK (((item_type <> 'charge'::text) OR (NOT is_stocked)))`
 - Check: `CHECK (((tax_category <> 'taxable'::text) OR (hsn_code IS NOT NULL)))`
@@ -410,7 +507,7 @@ change a migration, then run `tools/schema_reference.sql` again.
 - Check: `CHECK (((sale_rate)::numeric >= (0)::numeric))`
 - Check: `CHECK ((tax_category = ANY (ARRAY['taxable'::text, 'exempt'::text, 'nil_rated'::text, 'non_gst'::text])))`
 - Check: `CHECK (((warranty_months >= 0) AND (warranty_months <= 120)))`
-- Unique index: `(name_key)`
+- Unique index: `(company_id, name_key)`
 - Triggers: `trg_audit`, `trg_touch`
 
 ## unit_conversions
@@ -426,17 +523,20 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (from_unit_id) REFERENCES units(id)`
-- Foreign key: `FOREIGN KEY (item_id) REFERENCES items(id)`
-- Foreign key: `FOREIGN KEY (to_unit_id) REFERENCES units(id)`
+- Foreign key: `FOREIGN KEY (company_id, from_unit_id) REFERENCES units(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, item_id) REFERENCES items(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, to_unit_id) REFERENCES units(company_id, id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
+- Unique: `UNIQUE (company_id, id)`
 - Check: `CHECK ((from_unit_id <> to_unit_id))`
 - Check: `CHECK ((factor > (0)::numeric))`
-- Unique index: `(from_unit_id, to_unit_id) WHERE (item_id IS NULL)`
-- Unique index: `(item_id, from_unit_id, to_unit_id) WHERE (item_id IS NOT NULL)`
+- Unique index: `(company_id, from_unit_id, to_unit_id) WHERE (item_id IS NULL)`
+- Unique index: `(company_id, item_id, from_unit_id, to_unit_id) WHERE (item_id IS NOT NULL)`
 - Triggers: `trg_audit`, `trg_touch`
 
 ## bom
@@ -453,16 +553,19 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (product_id) REFERENCES items(id)`
+- Foreign key: `FOREIGN KEY (company_id, product_id) REFERENCES items(company_id, id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (product_id, version)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, product_id, version)`
 - Check: `CHECK ((length(notes) <= 500))`
 - Check: `CHECK (((output_qty)::numeric > (0)::numeric))`
 - Check: `CHECK ((version > 0))`
-- Unique index: `(product_id) WHERE is_active`
+- Unique index: `(company_id, product_id) WHERE is_active`
 - Triggers: `trg_audit`, `trg_touch`
 
 ## bom_lines
@@ -479,14 +582,17 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
-- Foreign key: `FOREIGN KEY (bom_id) REFERENCES bom(id) ON DELETE CASCADE`
-- Foreign key: `FOREIGN KEY (component_id) REFERENCES items(id)`
+- Foreign key: `FOREIGN KEY (company_id, bom_id) REFERENCES bom(company_id, id) ON DELETE CASCADE`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
+- Foreign key: `FOREIGN KEY (company_id, component_id) REFERENCES items(company_id, id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (unit_id) REFERENCES units(id)`
+- Foreign key: `FOREIGN KEY (company_id, unit_id) REFERENCES units(company_id, id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (bom_id, component_id)`
+- Unique: `UNIQUE (company_id, bom_id, component_id)`
+- Unique: `UNIQUE (company_id, id)`
 - Check: `CHECK (((qty_per_output)::numeric > (0)::numeric))`
 - Triggers: `trg_audit`, `trg_touch`
 
@@ -501,11 +607,14 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (name)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, name)`
 - Check: `CHECK ((btrim(name) <> ''::text))`
 - Triggers: `trg_audit`, `trg_touch`
 
@@ -525,11 +634,14 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (name)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, name)`
 - Check: `CHECK (((break_minutes >= 0) AND (break_minutes <= 240)))`
 - Check: `CHECK ((btrim(name) <> ''::text))`
 - Check: `CHECK (((standard_hours > (0)::numeric) AND (standard_hours <= (24)::numeric)))`
@@ -557,13 +669,16 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (default_shift_id) REFERENCES shifts(id)`
-- Foreign key: `FOREIGN KEY (department_id) REFERENCES departments(id)`
+- Foreign key: `FOREIGN KEY (company_id, default_shift_id) REFERENCES shifts(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, department_id) REFERENCES departments(company_id, id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (emp_code)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, emp_code)`
 - Check: `CHECK ((bank_ifsc ~ '^[A-Z]{4}0[A-Z0-9]{6}$'::text))`
 - Check: `CHECK (((left_on IS NULL) OR (left_on >= joined_on)))`
 - Check: `CHECK ((emp_code ~ '^E[0-9]{4,6}$'::text))`
@@ -585,12 +700,15 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (employee_id) REFERENCES employees(id)`
+- Foreign key: `FOREIGN KEY (company_id, employee_id) REFERENCES employees(company_id, id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (employee_id, effective_from)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, employee_id, effective_from)`
 - Check: `CHECK (((base_rate)::numeric >= (0)::numeric))`
 - Check: `CHECK (((ot_rate)::numeric >= (0)::numeric))`
 - Check: `CHECK ((pay_type = ANY (ARRAY['monthly'::text, 'daily'::text, 'piece_rate'::text])))`
@@ -613,12 +731,15 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (location_id) REFERENCES locations(id)`
+- Foreign key: `FOREIGN KEY (company_id, location_id) REFERENCES locations(company_id, id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (code)`
+- Unique: `UNIQUE (company_id, code)`
+- Unique: `UNIQUE (company_id, id)`
 - Check: `CHECK ((code ~ '^M[0-9]{3,5}$'::text))`
 - Check: `CHECK ((btrim(name) <> ''::text))`
 - Triggers: `trg_audit`, `trg_touch`
@@ -638,11 +759,14 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (name)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, name)`
 - Check: `CHECK ((account_last4 ~ '^[0-9]{4}$'::text))`
 - Check: `CHECK (((type <> 'bank'::text) OR (bank_name IS NOT NULL)))`
 - Check: `CHECK ((ifsc ~ '^[A-Z]{4}0[A-Z0-9]{6}$'::text))`
@@ -662,11 +786,14 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (name_key)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, name_key)`
 - Check: `CHECK ((btrim(name) <> ''::text))`
 - Triggers: `trg_audit`, `trg_touch`
 
@@ -683,12 +810,15 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (code)`
-- Unique: `UNIQUE (name)`
+- Unique: `UNIQUE (company_id, code)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, name)`
 - Check: `CHECK ((code = ANY (ARRAY['cash'::text, 'bank'::text, 'upi'::text, 'cheque'::text, 'neft_rtgs'::text, 'other'::text])))`
 - Triggers: `trg_audit`, `trg_touch`
 
@@ -703,11 +833,14 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (holiday_date)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, holiday_date)`
 - Check: `CHECK ((btrim(name) <> ''::text))`
 - Triggers: `trg_audit`, `trg_touch`
 
@@ -722,11 +855,14 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (name)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, name)`
 - Check: `CHECK ((btrim(name) <> ''::text))`
 - Triggers: `trg_audit`, `trg_touch`
 
@@ -750,19 +886,22 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `reverses_id` | uuid |  |  |
 | `created_at` | timestamp with time zone | yes | default `now()` |
 | `created_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (item_id) REFERENCES items(id)`
-- Foreign key: `FOREIGN KEY (location_id) REFERENCES locations(id)`
-- Foreign key: `FOREIGN KEY (reverses_id) REFERENCES stock_ledger(id)`
-- Unique: `UNIQUE (seq)`
+- Foreign key: `FOREIGN KEY (company_id, item_id) REFERENCES items(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, location_id) REFERENCES locations(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, reverses_id) REFERENCES stock_ledger(company_id, id)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, seq)`
 - Check: `CHECK ((is_reversal = (reverses_id IS NOT NULL)))`
 - Check: `CHECK ((((value)::numeric = (0)::numeric) OR (sign((value)::numeric) = sign((qty)::numeric))))`
 - Check: `CHECK (((qty)::numeric <> (0)::numeric))`
 - Check: `CHECK (((rate)::numeric >= (0)::numeric))`
 - Check: `CHECK ((txn_type = ANY (ARRAY['opening'::text, 'purchase'::text, 'purchase_return'::text, 'production_issue'::text, 'production_output'::text, 'rejection'::text, 'dispatch'::text, 'sales_return'::text, 'adjustment'::text, 'transfer'::text])))`
-- Unique index: `(reverses_id) WHERE (reverses_id IS NOT NULL)`
+- Unique index: `(company_id, reverses_id) WHERE (reverses_id IS NOT NULL)`
 - Triggers: `trg_forbid_change`, `trg_forbid_truncate`, `trg_guard_insert`
 
 ## stock_layers
@@ -780,12 +919,15 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `qty_remaining` | qty | yes |  |
 | `value_received` | amount | yes |  |
 | `value_remaining` | amount | yes |  |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
-- Foreign key: `FOREIGN KEY (item_id) REFERENCES items(id)`
-- Foreign key: `FOREIGN KEY (ledger_id) REFERENCES stock_ledger(id)`
-- Foreign key: `FOREIGN KEY (location_id) REFERENCES locations(id)`
-- Unique: `UNIQUE (ledger_id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
+- Foreign key: `FOREIGN KEY (company_id, item_id) REFERENCES items(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, ledger_id) REFERENCES stock_ledger(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, location_id) REFERENCES locations(company_id, id)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, ledger_id)`
 - Check: `CHECK ((((qty_remaining)::numeric >= (0)::numeric) AND ((qty_remaining)::numeric <= (qty_received)::numeric)))`
 - Check: `CHECK ((((value_remaining)::numeric >= (0)::numeric) AND ((value_remaining)::numeric <= (value_received)::numeric)))`
 - Check: `CHECK ((((qty_remaining)::numeric > (0)::numeric) OR ((value_remaining)::numeric = (0)::numeric)))`
@@ -803,11 +945,14 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `layer_id` | uuid | yes |  |
 | `qty` | qty | yes |  |
 | `value` | amount | yes |  |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
-- Foreign key: `FOREIGN KEY (issue_ledger_id) REFERENCES stock_ledger(id)`
-- Foreign key: `FOREIGN KEY (layer_id) REFERENCES stock_layers(id)`
-- Unique: `UNIQUE (issue_ledger_id, layer_id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
+- Foreign key: `FOREIGN KEY (company_id, issue_ledger_id) REFERENCES stock_ledger(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, layer_id) REFERENCES stock_layers(company_id, id)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, issue_ledger_id, layer_id)`
 - Check: `CHECK (((qty)::numeric > (0)::numeric))`
 - Check: `CHECK (((value)::numeric >= (0)::numeric))`
 - Triggers: `trg_forbid_change`, `trg_guard_insert`
@@ -821,10 +966,12 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `qty_on_hand` | qty | yes | default `0` |
 | `value` | amount | yes | default `0` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
-- Primary key: `PRIMARY KEY (item_id, location_id)`
-- Foreign key: `FOREIGN KEY (item_id) REFERENCES items(id)`
-- Foreign key: `FOREIGN KEY (location_id) REFERENCES locations(id)`
+- Primary key: `PRIMARY KEY (company_id, item_id, location_id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
+- Foreign key: `FOREIGN KEY (company_id, item_id) REFERENCES items(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, location_id) REFERENCES locations(company_id, id)`
 - Check: `CHECK (((qty_on_hand)::numeric >= (0)::numeric))`
 - Check: `CHECK (((value)::numeric >= (0)::numeric))`
 - Triggers: `trg_function_only`
@@ -852,14 +999,17 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
 - Foreign key: `FOREIGN KEY (approved_by) REFERENCES users(id)`
 - Foreign key: `FOREIGN KEY (cancelled_by) REFERENCES users(id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (fy_id) REFERENCES financial_years(id)`
+- Foreign key: `FOREIGN KEY (company_id, fy_id) REFERENCES financial_years(company_id, id)`
 - Foreign key: `FOREIGN KEY (posted_by) REFERENCES users(id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
+- Unique: `UNIQUE (company_id, id)`
 - Check: `CHECK (((approved_by IS NULL) = (approved_at IS NULL)))`
 - Check: `CHECK (((status = 'draft'::text) = (doc_no IS NULL)))`
 - Check: `CHECK (((status = 'draft'::text) OR (posted_at IS NOT NULL)))`
@@ -870,7 +1020,7 @@ change a migration, then run `tools/schema_reference.sql` again.
 - Check: `CHECK ((reason = ANY (ARRAY['opening'::text, 'physical_count'::text, 'damage'::text, 'shortage'::text, 'found'::text, 'rework'::text, 'correction'::text])))`
 - Check: `CHECK ((status = ANY (ARRAY['draft'::text, 'posted'::text, 'cancelled'::text])))`
 - Check: `CHECK ((version > 0))`
-- Unique index: `(fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
+- Unique index: `(company_id, fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
 - Triggers: `trg_audit`, `trg_guard_doc`, `trg_set_fy`, `trg_touch`
 
 ## stock_adjustment_lines
@@ -891,15 +1041,18 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
-- Foreign key: `FOREIGN KEY (adjustment_id) REFERENCES stock_adjustments(id) ON DELETE CASCADE`
+- Foreign key: `FOREIGN KEY (company_id, adjustment_id) REFERENCES stock_adjustments(company_id, id) ON DELETE CASCADE`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (item_id) REFERENCES items(id)`
-- Foreign key: `FOREIGN KEY (location_id) REFERENCES locations(id)`
-- Foreign key: `FOREIGN KEY (to_location_id) REFERENCES locations(id)`
+- Foreign key: `FOREIGN KEY (company_id, item_id) REFERENCES items(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, location_id) REFERENCES locations(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, to_location_id) REFERENCES locations(company_id, id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (adjustment_id, line_no)`
+- Unique: `UNIQUE (company_id, adjustment_id, line_no)`
+- Unique: `UNIQUE (company_id, id)`
 - Check: `CHECK ((((diff_qty)::numeric < (0)::numeric) OR (rate IS NOT NULL)))`
 - Check: `CHECK (((to_location_id IS NULL) OR (to_location_id <> location_id)))`
 - Check: `CHECK (((to_location_id IS NULL) OR ((diff_qty)::numeric < (0)::numeric)))`
@@ -949,14 +1102,17 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
 - Foreign key: `FOREIGN KEY (cancelled_by) REFERENCES users(id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (customer_id) REFERENCES parties(id)`
-- Foreign key: `FOREIGN KEY (fy_id) REFERENCES financial_years(id)`
+- Foreign key: `FOREIGN KEY (company_id, customer_id) REFERENCES parties(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, fy_id) REFERENCES financial_years(company_id, id)`
 - Foreign key: `FOREIGN KEY (posted_by) REFERENCES users(id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
+- Unique: `UNIQUE (company_id, id)`
 - Check: `CHECK ((bill_to_state_code ~ '^[0-9]{2}$'::text))`
 - Check: `CHECK ((bill_type = ANY (ARRAY['gst'::text, 'non_gst'::text])))`
 - Check: `CHECK (((cgst_total)::numeric >= (0)::numeric))`
@@ -985,7 +1141,7 @@ change a migration, then run `tools/schema_reference.sql` again.
 - Check: `CHECK (((taxable_total)::numeric >= (0)::numeric))`
 - Check: `CHECK ((version > 0))`
 - Check: `CHECK (((written_off)::numeric >= (0)::numeric))`
-- Unique index: `(fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
+- Unique index: `(company_id, fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
 - Triggers: `trg_audit`, `trg_guard_doc`, `trg_party_role_customer_id`, `trg_set_fy`, `trg_touch`
 
 ## sales_invoice_lines
@@ -1012,14 +1168,17 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (invoice_id) REFERENCES sales_invoices(id) ON DELETE CASCADE`
-- Foreign key: `FOREIGN KEY (item_id) REFERENCES items(id)`
-- Foreign key: `FOREIGN KEY (unit_id) REFERENCES units(id)`
+- Foreign key: `FOREIGN KEY (company_id, invoice_id) REFERENCES sales_invoices(company_id, id) ON DELETE CASCADE`
+- Foreign key: `FOREIGN KEY (company_id, item_id) REFERENCES items(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, unit_id) REFERENCES units(company_id, id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (invoice_id, line_no)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, invoice_id, line_no)`
 - Check: `CHECK (((cgst_amount)::numeric >= (0)::numeric))`
 - Check: `CHECK (((discount)::numeric <= round(((qty)::numeric * (rate)::numeric), 2)))`
 - Check: `CHECK (((cgst_amount)::numeric = (sgst_amount)::numeric))`
@@ -1063,17 +1222,20 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
-- Foreign key: `FOREIGN KEY (account_id) REFERENCES accounts(id)`
+- Foreign key: `FOREIGN KEY (company_id, account_id) REFERENCES accounts(company_id, id)`
 - Foreign key: `FOREIGN KEY (cancelled_by) REFERENCES users(id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (customer_id) REFERENCES parties(id)`
-- Foreign key: `FOREIGN KEY (fy_id) REFERENCES financial_years(id)`
-- Foreign key: `FOREIGN KEY (mode_id) REFERENCES payment_modes(id)`
+- Foreign key: `FOREIGN KEY (company_id, customer_id) REFERENCES parties(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, fy_id) REFERENCES financial_years(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, mode_id) REFERENCES payment_modes(company_id, id)`
 - Foreign key: `FOREIGN KEY (posted_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (refund_of_id) REFERENCES customer_receipts(id)`
+- Foreign key: `FOREIGN KEY (company_id, refund_of_id) REFERENCES customer_receipts(company_id, id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
+- Unique: `UNIQUE (company_id, id)`
 - Check: `CHECK (((amount)::numeric > (0)::numeric))`
 - Check: `CHECK (((kind = 'refund'::text) = (refund_of_id IS NOT NULL)))`
 - Check: `CHECK ((NOT (is_opening AND (kind = 'refund'::text))))`
@@ -1090,7 +1252,7 @@ change a migration, then run `tools/schema_reference.sql` again.
 - Check: `CHECK ((length(remarks) <= 500))`
 - Check: `CHECK ((status = ANY (ARRAY['draft'::text, 'posted'::text, 'cancelled'::text])))`
 - Check: `CHECK ((version > 0))`
-- Unique index: `(fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
+- Unique index: `(company_id, fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
 - Triggers: `trg_audit`, `trg_guard_doc`, `trg_party_role_customer_id`, `trg_set_fy`, `trg_touch`
 
 ## receipt_allocations
@@ -1103,12 +1265,15 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `amount` | amount | yes |  |
 | `allocated_at` | timestamp with time zone | yes | default `now()` |
 | `allocated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
 - Foreign key: `FOREIGN KEY (allocated_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (invoice_id) REFERENCES sales_invoices(id)`
-- Foreign key: `FOREIGN KEY (receipt_id) REFERENCES customer_receipts(id)`
-- Unique: `UNIQUE (receipt_id, invoice_id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
+- Foreign key: `FOREIGN KEY (company_id, invoice_id) REFERENCES sales_invoices(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, receipt_id) REFERENCES customer_receipts(company_id, id)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, receipt_id, invoice_id)`
 - Check: `CHECK (((amount)::numeric > (0)::numeric))`
 - Triggers: `trg_audit`, `trg_function_only`
 
@@ -1142,15 +1307,18 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
 - Foreign key: `FOREIGN KEY (cancelled_by) REFERENCES users(id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (customer_id) REFERENCES parties(id)`
-- Foreign key: `FOREIGN KEY (fy_id) REFERENCES financial_years(id)`
-- Foreign key: `FOREIGN KEY (invoice_id) REFERENCES sales_invoices(id)`
+- Foreign key: `FOREIGN KEY (company_id, customer_id) REFERENCES parties(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, fy_id) REFERENCES financial_years(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, invoice_id) REFERENCES sales_invoices(company_id, id)`
 - Foreign key: `FOREIGN KEY (posted_by) REFERENCES users(id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
+- Unique: `UNIQUE (company_id, id)`
 - Check: `CHECK ((bill_type = ANY (ARRAY['gst'::text, 'non_gst'::text])))`
 - Check: `CHECK (((cgst_total)::numeric >= (0)::numeric))`
 - Check: `CHECK (((bill_type = 'gst'::text) OR (((cgst_total)::numeric = (0)::numeric) AND ((sgst_total)::numeric = (0)::numeric) AND ((igst_total)::numeric = (0)::numeric))))`
@@ -1169,7 +1337,7 @@ change a migration, then run `tools/schema_reference.sql` again.
 - Check: `CHECK ((status = ANY (ARRAY['draft'::text, 'posted'::text, 'cancelled'::text])))`
 - Check: `CHECK (((taxable_total)::numeric >= (0)::numeric))`
 - Check: `CHECK ((version > 0))`
-- Unique index: `(fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
+- Unique index: `(company_id, fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
 - Triggers: `trg_audit`, `trg_guard_doc`, `trg_party_role_customer_id`, `trg_set_fy`, `trg_touch`
 
 ## sales_return_lines
@@ -1195,15 +1363,18 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (invoice_line_id) REFERENCES sales_invoice_lines(id)`
-- Foreign key: `FOREIGN KEY (item_id) REFERENCES items(id)`
-- Foreign key: `FOREIGN KEY (location_id) REFERENCES locations(id)`
-- Foreign key: `FOREIGN KEY (return_id) REFERENCES sales_returns(id) ON DELETE CASCADE`
+- Foreign key: `FOREIGN KEY (company_id, invoice_line_id) REFERENCES sales_invoice_lines(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, item_id) REFERENCES items(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, location_id) REFERENCES locations(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, return_id) REFERENCES sales_returns(company_id, id) ON DELETE CASCADE`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (return_id, line_no)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, return_id, line_no)`
 - Check: `CHECK (((cgst_amount)::numeric >= (0)::numeric))`
 - Check: `CHECK (((cgst_amount)::numeric = (sgst_amount)::numeric))`
 - Check: `CHECK ((((igst_amount)::numeric = (0)::numeric) OR ((cgst_amount)::numeric = (0)::numeric)))`
@@ -1248,16 +1419,19 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
 - Foreign key: `FOREIGN KEY (cancelled_by) REFERENCES users(id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (customer_id) REFERENCES parties(id)`
-- Foreign key: `FOREIGN KEY (fy_id) REFERENCES financial_years(id)`
-- Foreign key: `FOREIGN KEY (invoice_id) REFERENCES sales_invoices(id)`
+- Foreign key: `FOREIGN KEY (company_id, customer_id) REFERENCES parties(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, fy_id) REFERENCES financial_years(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, invoice_id) REFERENCES sales_invoices(company_id, id)`
 - Foreign key: `FOREIGN KEY (posted_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (transporter_id) REFERENCES parties(id)`
+- Foreign key: `FOREIGN KEY (company_id, transporter_id) REFERENCES parties(company_id, id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
+- Unique: `UNIQUE (company_id, id)`
 - Check: `CHECK (((status = 'draft'::text) = (doc_no IS NULL)))`
 - Check: `CHECK (((status = 'draft'::text) OR (posted_at IS NOT NULL)))`
 - Check: `CHECK (((status = 'cancelled'::text) = (cancelled_at IS NOT NULL)))`
@@ -1272,7 +1446,7 @@ change a migration, then run `tools/schema_reference.sql` again.
 - Check: `CHECK ((status = ANY (ARRAY['draft'::text, 'posted'::text, 'cancelled'::text])))`
 - Check: `CHECK ((vehicle_no ~ '^([A-Z]{2}[0-9]{1,2}[A-Z]{0,3}[0-9]{4}\|[0-9]{2}BH[0-9]{4}[A-Z]{1,2})$'::text))`
 - Check: `CHECK ((version > 0))`
-- Unique index: `(fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
+- Unique index: `(company_id, fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
 - Triggers: `trg_audit`, `trg_guard_doc`, `trg_party_role_customer_id`, `trg_party_role_transporter_id`, `trg_set_fy`, `trg_touch`
 
 ## dispatch_lines
@@ -1290,15 +1464,18 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (dispatch_id) REFERENCES dispatches(id) ON DELETE CASCADE`
-- Foreign key: `FOREIGN KEY (invoice_line_id) REFERENCES sales_invoice_lines(id)`
-- Foreign key: `FOREIGN KEY (item_id) REFERENCES items(id)`
-- Foreign key: `FOREIGN KEY (location_id) REFERENCES locations(id)`
+- Foreign key: `FOREIGN KEY (company_id, dispatch_id) REFERENCES dispatches(company_id, id) ON DELETE CASCADE`
+- Foreign key: `FOREIGN KEY (company_id, invoice_line_id) REFERENCES sales_invoice_lines(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, item_id) REFERENCES items(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, location_id) REFERENCES locations(company_id, id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (dispatch_id, line_no)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, dispatch_id, line_no)`
 - Check: `CHECK ((line_no > 0))`
 - Check: `CHECK (((qty)::numeric > (0)::numeric))`
 - Triggers: `trg_audit`, `trg_guard_line`, `trg_touch`
@@ -1340,14 +1517,17 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
 - Foreign key: `FOREIGN KEY (cancelled_by) REFERENCES users(id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (fy_id) REFERENCES financial_years(id)`
+- Foreign key: `FOREIGN KEY (company_id, fy_id) REFERENCES financial_years(company_id, id)`
 - Foreign key: `FOREIGN KEY (posted_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (supplier_id) REFERENCES parties(id)`
+- Foreign key: `FOREIGN KEY (company_id, supplier_id) REFERENCES parties(company_id, id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
+- Unique: `UNIQUE (company_id, id)`
 - Check: `CHECK (((cgst_total)::numeric >= (0)::numeric))`
 - Check: `CHECK (((written_off)::numeric <= (grand_total)::numeric))`
 - Check: `CHECK ((has_gst OR (((cgst_total)::numeric = (0)::numeric) AND ((sgst_total)::numeric = (0)::numeric) AND ((igst_total)::numeric = (0)::numeric))))`
@@ -1372,8 +1552,8 @@ change a migration, then run `tools/schema_reference.sql` again.
 - Check: `CHECK (((taxable_total)::numeric >= (0)::numeric))`
 - Check: `CHECK ((version > 0))`
 - Check: `CHECK (((written_off)::numeric >= (0)::numeric))`
-- Unique index: `(fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
-- Unique index: `(supplier_id, fy_id, bill_no_key) WHERE (status <> 'cancelled'::text)`
+- Unique index: `(company_id, fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
+- Unique index: `(company_id, supplier_id, fy_id, bill_no_key) WHERE (status <> 'cancelled'::text)`
 - Triggers: `trg_audit`, `trg_guard_doc`, `trg_party_role_supplier_id`, `trg_set_fy`, `trg_touch`
 
 ## purchase_bill_lines
@@ -1401,15 +1581,18 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
-- Foreign key: `FOREIGN KEY (bill_id) REFERENCES purchase_bills(id) ON DELETE CASCADE`
+- Foreign key: `FOREIGN KEY (company_id, bill_id) REFERENCES purchase_bills(company_id, id) ON DELETE CASCADE`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (item_id) REFERENCES items(id)`
-- Foreign key: `FOREIGN KEY (location_id) REFERENCES locations(id)`
-- Foreign key: `FOREIGN KEY (unit_id) REFERENCES units(id)`
+- Foreign key: `FOREIGN KEY (company_id, item_id) REFERENCES items(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, location_id) REFERENCES locations(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, unit_id) REFERENCES units(company_id, id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (bill_id, line_no)`
+- Unique: `UNIQUE (company_id, bill_id, line_no)`
+- Unique: `UNIQUE (company_id, id)`
 - Check: `CHECK (((cgst_amount)::numeric >= (0)::numeric))`
 - Check: `CHECK (((cgst_amount)::numeric = (sgst_amount)::numeric))`
 - Check: `CHECK ((((igst_amount)::numeric = (0)::numeric) OR ((cgst_amount)::numeric = (0)::numeric)))`
@@ -1450,17 +1633,20 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
-- Foreign key: `FOREIGN KEY (account_id) REFERENCES accounts(id)`
+- Foreign key: `FOREIGN KEY (company_id, account_id) REFERENCES accounts(company_id, id)`
 - Foreign key: `FOREIGN KEY (cancelled_by) REFERENCES users(id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (fy_id) REFERENCES financial_years(id)`
-- Foreign key: `FOREIGN KEY (mode_id) REFERENCES payment_modes(id)`
+- Foreign key: `FOREIGN KEY (company_id, fy_id) REFERENCES financial_years(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, mode_id) REFERENCES payment_modes(company_id, id)`
 - Foreign key: `FOREIGN KEY (posted_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (refund_of_id) REFERENCES supplier_payments(id)`
-- Foreign key: `FOREIGN KEY (supplier_id) REFERENCES parties(id)`
+- Foreign key: `FOREIGN KEY (company_id, refund_of_id) REFERENCES supplier_payments(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, supplier_id) REFERENCES parties(company_id, id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
+- Unique: `UNIQUE (company_id, id)`
 - Check: `CHECK (((amount)::numeric > (0)::numeric))`
 - Check: `CHECK (((kind = 'refund'::text) = (refund_of_id IS NOT NULL)))`
 - Check: `CHECK ((NOT (is_opening AND (kind = 'refund'::text))))`
@@ -1474,7 +1660,7 @@ change a migration, then run `tools/schema_reference.sql` again.
 - Check: `CHECK ((length(remarks) <= 500))`
 - Check: `CHECK ((status = ANY (ARRAY['draft'::text, 'posted'::text, 'cancelled'::text])))`
 - Check: `CHECK ((version > 0))`
-- Unique index: `(fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
+- Unique index: `(company_id, fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
 - Triggers: `trg_audit`, `trg_guard_doc`, `trg_party_role_supplier_id`, `trg_set_fy`, `trg_touch`
 
 ## payment_allocations
@@ -1487,12 +1673,15 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `amount` | amount | yes |  |
 | `allocated_at` | timestamp with time zone | yes | default `now()` |
 | `allocated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
 - Foreign key: `FOREIGN KEY (allocated_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (bill_id) REFERENCES purchase_bills(id)`
-- Foreign key: `FOREIGN KEY (payment_id) REFERENCES supplier_payments(id)`
-- Unique: `UNIQUE (payment_id, bill_id)`
+- Foreign key: `FOREIGN KEY (company_id, bill_id) REFERENCES purchase_bills(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
+- Foreign key: `FOREIGN KEY (company_id, payment_id) REFERENCES supplier_payments(company_id, id)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, payment_id, bill_id)`
 - Check: `CHECK (((amount)::numeric > (0)::numeric))`
 - Triggers: `trg_audit`, `trg_function_only`
 
@@ -1526,15 +1715,18 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
-- Foreign key: `FOREIGN KEY (bill_id) REFERENCES purchase_bills(id)`
+- Foreign key: `FOREIGN KEY (company_id, bill_id) REFERENCES purchase_bills(company_id, id)`
 - Foreign key: `FOREIGN KEY (cancelled_by) REFERENCES users(id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (fy_id) REFERENCES financial_years(id)`
+- Foreign key: `FOREIGN KEY (company_id, fy_id) REFERENCES financial_years(company_id, id)`
 - Foreign key: `FOREIGN KEY (posted_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (supplier_id) REFERENCES parties(id)`
+- Foreign key: `FOREIGN KEY (company_id, supplier_id) REFERENCES parties(company_id, id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
+- Unique: `UNIQUE (company_id, id)`
 - Check: `CHECK (((cgst_total)::numeric >= (0)::numeric))`
 - Check: `CHECK ((has_gst OR (((cgst_total)::numeric = (0)::numeric) AND ((sgst_total)::numeric = (0)::numeric) AND ((igst_total)::numeric = (0)::numeric))))`
 - Check: `CHECK (((cgst_total)::numeric = (sgst_total)::numeric))`
@@ -1552,7 +1744,7 @@ change a migration, then run `tools/schema_reference.sql` again.
 - Check: `CHECK ((status = ANY (ARRAY['draft'::text, 'posted'::text, 'cancelled'::text])))`
 - Check: `CHECK (((taxable_total)::numeric >= (0)::numeric))`
 - Check: `CHECK ((version > 0))`
-- Unique index: `(fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
+- Unique index: `(company_id, fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
 - Triggers: `trg_audit`, `trg_guard_doc`, `trg_party_role_supplier_id`, `trg_set_fy`, `trg_touch`
 
 ## purchase_return_lines
@@ -1577,15 +1769,18 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
-- Foreign key: `FOREIGN KEY (bill_line_id) REFERENCES purchase_bill_lines(id)`
+- Foreign key: `FOREIGN KEY (company_id, bill_line_id) REFERENCES purchase_bill_lines(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (item_id) REFERENCES items(id)`
-- Foreign key: `FOREIGN KEY (location_id) REFERENCES locations(id)`
-- Foreign key: `FOREIGN KEY (return_id) REFERENCES purchase_returns(id) ON DELETE CASCADE`
+- Foreign key: `FOREIGN KEY (company_id, item_id) REFERENCES items(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, location_id) REFERENCES locations(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, return_id) REFERENCES purchase_returns(company_id, id) ON DELETE CASCADE`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (return_id, line_no)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, return_id, line_no)`
 - Check: `CHECK (((cgst_amount)::numeric >= (0)::numeric))`
 - Check: `CHECK (((cgst_amount)::numeric = (sgst_amount)::numeric))`
 - Check: `CHECK ((((igst_amount)::numeric = (0)::numeric) OR ((cgst_amount)::numeric = (0)::numeric)))`
@@ -1630,21 +1825,24 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
-- Foreign key: `FOREIGN KEY (bom_id) REFERENCES bom(id)`
+- Foreign key: `FOREIGN KEY (company_id, bom_id) REFERENCES bom(company_id, id)`
 - Foreign key: `FOREIGN KEY (cancelled_by) REFERENCES users(id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (fy_id) REFERENCES financial_years(id)`
-- Foreign key: `FOREIGN KEY (machine_id) REFERENCES machines(id)`
-- Foreign key: `FOREIGN KEY (output_location_id) REFERENCES locations(id)`
+- Foreign key: `FOREIGN KEY (company_id, fy_id) REFERENCES financial_years(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, machine_id) REFERENCES machines(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, output_location_id) REFERENCES locations(company_id, id)`
 - Foreign key: `FOREIGN KEY (posted_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (product_id) REFERENCES items(id)`
-- Foreign key: `FOREIGN KEY (rejected_location_id) REFERENCES locations(id)`
-- Foreign key: `FOREIGN KEY (rejection_reason_id) REFERENCES rejection_reasons(id)`
-- Foreign key: `FOREIGN KEY (shift_id) REFERENCES shifts(id)`
-- Foreign key: `FOREIGN KEY (supervisor_id) REFERENCES employees(id)`
+- Foreign key: `FOREIGN KEY (company_id, product_id) REFERENCES items(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, rejected_location_id) REFERENCES locations(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, rejection_reason_id) REFERENCES rejection_reasons(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, shift_id) REFERENCES shifts(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, supervisor_id) REFERENCES employees(company_id, id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
+- Unique: `UNIQUE (company_id, id)`
 - Check: `CHECK (((rejected_qty)::numeric <= (produced_qty)::numeric))`
 - Check: `CHECK ((((rejected_qty)::numeric = (0)::numeric) OR (rejected_location_id IS NOT NULL)))`
 - Check: `CHECK ((((rejected_qty)::numeric = (0)::numeric) OR (rejection_reason_id IS NOT NULL)))`
@@ -1661,7 +1859,7 @@ change a migration, then run `tools/schema_reference.sql` again.
 - Check: `CHECK ((status = ANY (ARRAY['draft'::text, 'posted'::text, 'cancelled'::text])))`
 - Check: `CHECK (((unit_cost)::numeric >= (0)::numeric))`
 - Check: `CHECK ((version > 0))`
-- Unique index: `(fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
+- Unique index: `(company_id, fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
 - Triggers: `trg_audit`, `trg_guard_doc`, `trg_set_fy`, `trg_touch`
 
 ## production_consumption
@@ -1681,15 +1879,18 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
-- Foreign key: `FOREIGN KEY (batch_id) REFERENCES production_batches(id) ON DELETE CASCADE`
+- Foreign key: `FOREIGN KEY (company_id, batch_id) REFERENCES production_batches(company_id, id) ON DELETE CASCADE`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (item_id) REFERENCES items(id)`
-- Foreign key: `FOREIGN KEY (location_id) REFERENCES locations(id)`
-- Foreign key: `FOREIGN KEY (unit_id) REFERENCES units(id)`
+- Foreign key: `FOREIGN KEY (company_id, item_id) REFERENCES items(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, location_id) REFERENCES locations(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, unit_id) REFERENCES units(company_id, id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (batch_id, line_no)`
+- Unique: `UNIQUE (company_id, batch_id, line_no)`
+- Unique: `UNIQUE (company_id, id)`
 - Check: `CHECK (((amount)::numeric >= (0)::numeric))`
 - Check: `CHECK ((line_no > 0))`
 - Check: `CHECK (((qty)::numeric > (0)::numeric))`
@@ -1714,13 +1915,16 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (employee_id) REFERENCES employees(id)`
-- Foreign key: `FOREIGN KEY (shift_id) REFERENCES shifts(id)`
+- Foreign key: `FOREIGN KEY (company_id, employee_id) REFERENCES employees(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, shift_id) REFERENCES shifts(company_id, id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (employee_id, att_date)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, employee_id, att_date)`
 - Check: `CHECK (((out_at IS NULL) OR (in_at IS NOT NULL)))`
 - Check: `CHECK (((out_at IS NULL) OR (out_at > in_at)))`
 - Check: `CHECK (((ot_hours = (0)::numeric) OR (status = ANY (ARRAY['present'::text, 'half_day'::text, 'weekly_off'::text, 'holiday'::text]))))`
@@ -1746,13 +1950,16 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
-- Foreign key: `FOREIGN KEY (batch_id) REFERENCES production_batches(id)`
+- Foreign key: `FOREIGN KEY (company_id, batch_id) REFERENCES production_batches(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (employee_id) REFERENCES employees(id)`
-- Foreign key: `FOREIGN KEY (item_id) REFERENCES items(id)`
+- Foreign key: `FOREIGN KEY (company_id, employee_id) REFERENCES employees(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, item_id) REFERENCES items(company_id, id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
+- Unique: `UNIQUE (company_id, id)`
 - Check: `CHECK (((qty)::numeric > (0)::numeric))`
 - Check: `CHECK (((rate)::numeric >= (0)::numeric))`
 - Triggers: `trg_audit`, `trg_guard_payroll_month`, `trg_touch`
@@ -1782,16 +1989,19 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
-- Foreign key: `FOREIGN KEY (account_id) REFERENCES accounts(id)`
+- Foreign key: `FOREIGN KEY (company_id, account_id) REFERENCES accounts(company_id, id)`
 - Foreign key: `FOREIGN KEY (cancelled_by) REFERENCES users(id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (employee_id) REFERENCES employees(id)`
-- Foreign key: `FOREIGN KEY (fy_id) REFERENCES financial_years(id)`
-- Foreign key: `FOREIGN KEY (mode_id) REFERENCES payment_modes(id)`
+- Foreign key: `FOREIGN KEY (company_id, employee_id) REFERENCES employees(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, fy_id) REFERENCES financial_years(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, mode_id) REFERENCES payment_modes(company_id, id)`
 - Foreign key: `FOREIGN KEY (posted_by) REFERENCES users(id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
+- Unique: `UNIQUE (company_id, id)`
 - Check: `CHECK (((amount)::numeric > (0)::numeric))`
 - Check: `CHECK (((status = 'draft'::text) = (doc_no IS NULL)))`
 - Check: `CHECK (((status = 'draft'::text) OR (posted_at IS NOT NULL)))`
@@ -1802,7 +2012,7 @@ change a migration, then run `tools/schema_reference.sql` again.
 - Check: `CHECK ((length(remarks) <= 500))`
 - Check: `CHECK ((status = ANY (ARRAY['draft'::text, 'posted'::text, 'cancelled'::text])))`
 - Check: `CHECK ((version > 0))`
-- Unique index: `(fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
+- Unique index: `(company_id, fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
 - Triggers: `trg_audit`, `trg_guard_doc`, `trg_set_fy`, `trg_touch`
 
 ## payroll_runs
@@ -1822,14 +2032,17 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
 - Foreign key: `FOREIGN KEY (approved_by) REFERENCES users(id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (fy_id) REFERENCES financial_years(id)`
+- Foreign key: `FOREIGN KEY (company_id, fy_id) REFERENCES financial_years(company_id, id)`
 - Foreign key: `FOREIGN KEY (generated_by) REFERENCES users(id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (month)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, month)`
 - Check: `CHECK (((status = 'draft'::text) = (approved_at IS NULL)))`
 - Check: `CHECK ((EXTRACT(day FROM month) = (1)::numeric))`
 - Check: `CHECK ((length(notes) <= 500))`
@@ -1866,13 +2079,16 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (employee_id) REFERENCES employees(id)`
-- Foreign key: `FOREIGN KEY (run_id) REFERENCES payroll_runs(id) ON DELETE CASCADE`
+- Foreign key: `FOREIGN KEY (company_id, employee_id) REFERENCES employees(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, run_id) REFERENCES payroll_runs(company_id, id) ON DELETE CASCADE`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (run_id, employee_id)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, run_id, employee_id)`
 - Check: `CHECK (((advance_recovered)::numeric >= (0)::numeric))`
 - Check: `CHECK (((basic_pay)::numeric >= (0)::numeric))`
 - Check: `CHECK ((payable_days <= (days_in_month)::numeric))`
@@ -1919,16 +2135,19 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
-- Foreign key: `FOREIGN KEY (account_id) REFERENCES accounts(id)`
+- Foreign key: `FOREIGN KEY (company_id, account_id) REFERENCES accounts(company_id, id)`
 - Foreign key: `FOREIGN KEY (cancelled_by) REFERENCES users(id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (fy_id) REFERENCES financial_years(id)`
-- Foreign key: `FOREIGN KEY (mode_id) REFERENCES payment_modes(id)`
-- Foreign key: `FOREIGN KEY (payroll_line_id) REFERENCES payroll_lines(id)`
+- Foreign key: `FOREIGN KEY (company_id, fy_id) REFERENCES financial_years(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, mode_id) REFERENCES payment_modes(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, payroll_line_id) REFERENCES payroll_lines(company_id, id)`
 - Foreign key: `FOREIGN KEY (posted_by) REFERENCES users(id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
+- Unique: `UNIQUE (company_id, id)`
 - Check: `CHECK (((amount)::numeric > (0)::numeric))`
 - Check: `CHECK (((status = 'draft'::text) = (doc_no IS NULL)))`
 - Check: `CHECK (((status = 'draft'::text) OR (posted_at IS NOT NULL)))`
@@ -1939,7 +2158,7 @@ change a migration, then run `tools/schema_reference.sql` again.
 - Check: `CHECK ((length(remarks) <= 500))`
 - Check: `CHECK ((status = ANY (ARRAY['draft'::text, 'posted'::text, 'cancelled'::text])))`
 - Check: `CHECK ((version > 0))`
-- Unique index: `(fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
+- Unique index: `(company_id, fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
 - Triggers: `trg_audit`, `trg_guard_doc`, `trg_set_fy`, `trg_touch`
 
 ## party_ledger
@@ -1960,18 +2179,21 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `reverses_id` | uuid |  |  |
 | `created_at` | timestamp with time zone | yes | default `now()` |
 | `created_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (party_id) REFERENCES parties(id)`
-- Foreign key: `FOREIGN KEY (reverses_id) REFERENCES party_ledger(id)`
-- Unique: `UNIQUE (seq)`
+- Foreign key: `FOREIGN KEY (company_id, party_id) REFERENCES parties(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, reverses_id) REFERENCES party_ledger(company_id, id)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, seq)`
 - Check: `CHECK ((((debit)::numeric > (0)::numeric) <> ((credit)::numeric > (0)::numeric)))`
 - Check: `CHECK ((is_reversal = (reverses_id IS NOT NULL)))`
 - Check: `CHECK (((credit)::numeric >= (0)::numeric))`
 - Check: `CHECK (((debit)::numeric >= (0)::numeric))`
 - Check: `CHECK ((txn_type = ANY (ARRAY['opening'::text, 'invoice'::text, 'receipt'::text, 'customer_refund'::text, 'sales_return'::text, 'bill'::text, 'payment'::text, 'supplier_refund'::text, 'purchase_return'::text, 'cheque_bounce'::text, 'write_off'::text])))`
-- Unique index: `(reverses_id) WHERE (reverses_id IS NOT NULL)`
+- Unique index: `(company_id, reverses_id) WHERE (reverses_id IS NOT NULL)`
 - Triggers: `trg_forbid_change`, `trg_forbid_truncate`, `trg_guard_insert`
 
 ## cash_ledger
@@ -1996,19 +2218,22 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `reverses_id` | uuid |  |  |
 | `created_at` | timestamp with time zone | yes | default `now()` |
 | `created_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
-- Foreign key: `FOREIGN KEY (account_id) REFERENCES accounts(id)`
+- Foreign key: `FOREIGN KEY (company_id, account_id) REFERENCES accounts(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (mode_id) REFERENCES payment_modes(id)`
-- Foreign key: `FOREIGN KEY (reverses_id) REFERENCES cash_ledger(id)`
-- Unique: `UNIQUE (seq)`
+- Foreign key: `FOREIGN KEY (company_id, mode_id) REFERENCES payment_modes(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, reverses_id) REFERENCES cash_ledger(company_id, id)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, seq)`
 - Check: `CHECK ((((money_in)::numeric > (0)::numeric) <> ((money_out)::numeric > (0)::numeric)))`
 - Check: `CHECK ((is_reversal = (reverses_id IS NOT NULL)))`
 - Check: `CHECK (((money_in)::numeric >= (0)::numeric))`
 - Check: `CHECK (((money_out)::numeric >= (0)::numeric))`
 - Check: `CHECK ((txn_type = ANY (ARRAY['opening'::text, 'customer_receipt'::text, 'customer_refund'::text, 'supplier_payment'::text, 'supplier_refund'::text, 'expense'::text, 'salary'::text, 'advance'::text, 'transfer'::text, 'other'::text])))`
-- Unique index: `(reverses_id) WHERE (reverses_id IS NOT NULL)`
+- Unique index: `(company_id, reverses_id) WHERE (reverses_id IS NOT NULL)`
 - Triggers: `trg_audit`, `trg_forbid_delete`, `trg_forbid_truncate`, `trg_guard_insert`, `trg_guard_update`
 
 ## account_transfers
@@ -2035,15 +2260,18 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
 - Foreign key: `FOREIGN KEY (cancelled_by) REFERENCES users(id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (from_account_id) REFERENCES accounts(id)`
-- Foreign key: `FOREIGN KEY (fy_id) REFERENCES financial_years(id)`
+- Foreign key: `FOREIGN KEY (company_id, from_account_id) REFERENCES accounts(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, fy_id) REFERENCES financial_years(company_id, id)`
 - Foreign key: `FOREIGN KEY (posted_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (to_account_id) REFERENCES accounts(id)`
+- Foreign key: `FOREIGN KEY (company_id, to_account_id) REFERENCES accounts(company_id, id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
+- Unique: `UNIQUE (company_id, id)`
 - Check: `CHECK (((amount)::numeric > (0)::numeric))`
 - Check: `CHECK ((from_account_id <> to_account_id))`
 - Check: `CHECK (((status = 'draft'::text) = (doc_no IS NULL)))`
@@ -2055,7 +2283,7 @@ change a migration, then run `tools/schema_reference.sql` again.
 - Check: `CHECK ((length(remarks) <= 500))`
 - Check: `CHECK ((status = ANY (ARRAY['draft'::text, 'posted'::text, 'cancelled'::text])))`
 - Check: `CHECK ((version > 0))`
-- Unique index: `(fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
+- Unique index: `(company_id, fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
 - Triggers: `trg_audit`, `trg_guard_doc`, `trg_set_fy`, `trg_touch`
 
 ## other_cash_entries
@@ -2084,15 +2312,18 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
-- Foreign key: `FOREIGN KEY (account_id) REFERENCES accounts(id)`
+- Foreign key: `FOREIGN KEY (company_id, account_id) REFERENCES accounts(company_id, id)`
 - Foreign key: `FOREIGN KEY (cancelled_by) REFERENCES users(id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (fy_id) REFERENCES financial_years(id)`
-- Foreign key: `FOREIGN KEY (mode_id) REFERENCES payment_modes(id)`
+- Foreign key: `FOREIGN KEY (company_id, fy_id) REFERENCES financial_years(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, mode_id) REFERENCES payment_modes(company_id, id)`
 - Foreign key: `FOREIGN KEY (posted_by) REFERENCES users(id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
+- Unique: `UNIQUE (company_id, id)`
 - Check: `CHECK (((amount)::numeric > (0)::numeric))`
 - Check: `CHECK (((status = 'draft'::text) = (doc_no IS NULL)))`
 - Check: `CHECK (((status = 'draft'::text) OR (posted_at IS NOT NULL)))`
@@ -2105,7 +2336,7 @@ change a migration, then run `tools/schema_reference.sql` again.
 - Check: `CHECK ((length(remarks) <= 500))`
 - Check: `CHECK ((status = ANY (ARRAY['draft'::text, 'posted'::text, 'cancelled'::text])))`
 - Check: `CHECK ((version > 0))`
-- Unique index: `(fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
+- Unique index: `(company_id, fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
 - Triggers: `trg_audit`, `trg_guard_doc`, `trg_set_fy`, `trg_touch`
 
 ## maintenance_jobs
@@ -2134,14 +2365,17 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (fy_id) REFERENCES financial_years(id)`
-- Foreign key: `FOREIGN KEY (machine_id) REFERENCES machines(id)`
-- Foreign key: `FOREIGN KEY (provider_id) REFERENCES parties(id)`
+- Foreign key: `FOREIGN KEY (company_id, fy_id) REFERENCES financial_years(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, machine_id) REFERENCES machines(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, provider_id) REFERENCES parties(company_id, id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (doc_no)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, doc_no)`
 - Check: `CHECK (((completed_at IS NULL) OR (started_at IS NULL) OR (completed_at >= started_at)))`
 - Check: `CHECK (((job_status = 'completed'::text) = (completed_at IS NOT NULL)))`
 - Check: `CHECK (((btrim(complaint) <> ''::text) AND (length(complaint) <= 500)))`
@@ -2170,12 +2404,15 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (machine_id) REFERENCES machines(id)`
+- Foreign key: `FOREIGN KEY (company_id, machine_id) REFERENCES machines(company_id, id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
-- Unique: `UNIQUE (machine_id, task)`
+- Unique: `UNIQUE (company_id, id)`
+- Unique: `UNIQUE (company_id, machine_id, task)`
 - Check: `CHECK ((interval_days > 0))`
 - Check: `CHECK ((btrim(task) <> ''::text))`
 - Triggers: `trg_audit`, `trg_touch`
@@ -2193,11 +2430,14 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `reason` | text |  |  |
 | `closed_at` | timestamp with time zone | yes | default `now()` |
 | `closed_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
-- Foreign key: `FOREIGN KEY (account_id) REFERENCES accounts(id)`
+- Foreign key: `FOREIGN KEY (company_id, account_id) REFERENCES accounts(company_id, id)`
 - Foreign key: `FOREIGN KEY (closed_by) REFERENCES users(id)`
-- Unique: `UNIQUE (close_date, account_id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
+- Unique: `UNIQUE (company_id, close_date, account_id)`
+- Unique: `UNIQUE (company_id, id)`
 - Check: `CHECK ((((counted_balance)::numeric = (system_balance)::numeric) OR (btrim(COALESCE(reason, ''::text)) <> ''::text)))`
 - Check: `CHECK (((counted_balance)::numeric >= (0)::numeric))`
 - Check: `CHECK ((length(reason) <= 500))`
@@ -2237,20 +2477,23 @@ change a migration, then run `tools/schema_reference.sql` again.
 | `created_by` | uuid |  | default `app.uid()` |
 | `updated_at` | timestamp with time zone | yes | default `now()` |
 | `updated_by` | uuid |  | default `app.uid()` |
+| `company_id` | uuid | yes | default `app.current_company_id()` |
 
 - Primary key: `PRIMARY KEY (id)`
-- Foreign key: `FOREIGN KEY (account_id) REFERENCES accounts(id)`
+- Foreign key: `FOREIGN KEY (company_id, account_id) REFERENCES accounts(company_id, id)`
 - Foreign key: `FOREIGN KEY (approved_by) REFERENCES users(id)`
 - Foreign key: `FOREIGN KEY (cancelled_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (category_id) REFERENCES expense_categories(id)`
+- Foreign key: `FOREIGN KEY (company_id, category_id) REFERENCES expense_categories(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id) REFERENCES companies(id)`
 - Foreign key: `FOREIGN KEY (created_by) REFERENCES users(id)`
-- Foreign key: `FOREIGN KEY (employee_id) REFERENCES employees(id)`
-- Foreign key: `FOREIGN KEY (fy_id) REFERENCES financial_years(id)`
-- Foreign key: `FOREIGN KEY (maintenance_job_id) REFERENCES maintenance_jobs(id)`
-- Foreign key: `FOREIGN KEY (mode_id) REFERENCES payment_modes(id)`
-- Foreign key: `FOREIGN KEY (party_id) REFERENCES parties(id)`
+- Foreign key: `FOREIGN KEY (company_id, employee_id) REFERENCES employees(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, fy_id) REFERENCES financial_years(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, maintenance_job_id) REFERENCES maintenance_jobs(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, mode_id) REFERENCES payment_modes(company_id, id)`
+- Foreign key: `FOREIGN KEY (company_id, party_id) REFERENCES parties(company_id, id)`
 - Foreign key: `FOREIGN KEY (posted_by) REFERENCES users(id)`
 - Foreign key: `FOREIGN KEY (updated_by) REFERENCES users(id)`
+- Unique: `UNIQUE (company_id, id)`
 - Check: `CHECK (((amount)::numeric > (0)::numeric))`
 - Check: `CHECK ((approval_status = ANY (ARRAY['not_required'::text, 'pending'::text, 'approved'::text, 'rejected'::text])))`
 - Check: `CHECK (((approval_status = ANY (ARRAY['approved'::text, 'rejected'::text])) = (approved_at IS NOT NULL)))`
@@ -2268,5 +2511,5 @@ change a migration, then run `tools/schema_reference.sql` again.
 - Check: `CHECK ((length(remarks) <= 500))`
 - Check: `CHECK ((status = ANY (ARRAY['draft'::text, 'posted'::text, 'cancelled'::text])))`
 - Check: `CHECK ((version > 0))`
-- Unique index: `(fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
+- Unique index: `(company_id, fy_id, doc_no) WHERE (doc_no IS NOT NULL)`
 - Triggers: `trg_audit`, `trg_guard_doc`, `trg_set_fy`, `trg_touch`

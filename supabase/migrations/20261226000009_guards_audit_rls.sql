@@ -1,12 +1,118 @@
--- 0009 Guards, audit trail and row-level security.
+-- 0009 Company links, guards, audit trail and row-level security.
 --
+--   0. Company pass: every table joins a company, every link between two
+--      company tables carries the company, every uniqueness rule is per company
 --   1. Append-only guards on the ledgers
 --   2. Audit trigger on every table that can be edited
---   3. Row-level security on every table, driven by role_permissions
+--   3. Row-level security on every table: the row's company must be the
+--      request's company, then role_permissions decides
 --   4. A self-check that fails the migration if any table was missed
 --
--- When a later migration adds a table, add it to the map in section 3 and
--- attach app.audit() to it. The self-check at the end must still pass.
+-- When a later migration adds a table: call app.add_stamps (or
+-- app.add_company) on it, declare its links to other company tables with
+-- (company_id, <column>) or run app.company_pass() to convert them, give it
+-- row rules that test the company, attach app.audit() to it, and end the
+-- migration with: select app.self_check();
+
+-- ---------------------------------------------------------------------------
+-- 0. Company pass
+-- ---------------------------------------------------------------------------
+-- users, companies and platform_staff are shared by all companies. audit_log
+-- carries a company where the changed row has one.
+-- The pass is a function so that a later migration which adds tables can run
+-- it again: it only touches what does not carry the company yet.
+create or replace function app.company_pass() returns void
+language plpgsql as
+$$
+declare
+  shared constant text[] := array['users','companies','platform_staff','audit_log'];
+  r record;
+begin
+  -- a. Every remaining table joins a company.
+  for r in
+    select c.oid::regclass as tbl
+    from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and c.relkind = 'r'
+      and c.relname <> all (shared)
+      and not exists (select 1 from pg_attribute a
+                      where a.attrelid = c.oid and a.attname = 'company_id'
+                        and not a.attisdropped)
+  loop
+    perform app.add_company(r.tbl);
+  end loop;
+
+  -- b. A link between two company tables carries the company, so a row can
+  --    only point to a row of its own company.
+  for r in
+    select con.conrelid::regclass as tbl, con.conname,
+           con.confrelid::regclass as parent, a.attname as col, con.confdeltype
+    from pg_constraint con
+    join pg_class c on c.oid = con.conrelid
+    join pg_namespace n on n.oid = c.relnamespace
+    join pg_class p on p.oid = con.confrelid and p.relnamespace = n.oid
+    join pg_attribute a on a.attrelid = con.conrelid and a.attnum = con.conkey[1]
+    join pg_attribute pa on pa.attrelid = con.confrelid and pa.attnum = con.confkey[1]
+    where n.nspname = 'public' and con.contype = 'f'
+      and array_length(con.conkey, 1) = 1
+      and pa.attname = 'id'
+      and c.relname <> all (shared)
+      and p.relname <> all (shared)
+  loop
+    execute format('alter table %s drop constraint %I', r.tbl, r.conname);
+    execute format(
+      'alter table %s add constraint %I
+         foreign key (company_id, %I) references %s (company_id, id)%s',
+      r.tbl, r.conname, r.col, r.parent,
+      case r.confdeltype
+        when 'c' then ' on delete cascade'
+        when 'r' then ' on delete restrict'
+        when 'n' then format(' on delete set null (%I)', r.col)
+        else ''
+      end);
+  end loop;
+
+  -- c. Uniqueness is per company: constraints first, then plain unique indexes.
+  for r in
+    select con.conrelid::regclass as tbl, con.conname, con.contype,
+           (select string_agg(quote_ident(a.attname), ', ' order by k.ord)
+            from unnest(con.conkey) with ordinality as k(attnum, ord)
+            join pg_attribute a on a.attrelid = con.conrelid and a.attnum = k.attnum) as cols
+    from pg_constraint con
+    join pg_class c on c.oid = con.conrelid
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and con.contype in ('u', 'p')
+      and c.relname <> all (shared)
+      and not exists (select 1 from unnest(con.conkey) as k(attnum)
+                      join pg_attribute a on a.attrelid = con.conrelid and a.attnum = k.attnum
+                      where a.attname = 'company_id')
+  loop
+    continue when r.contype = 'p' and r.cols = 'id';
+    execute format('alter table %s drop constraint %I', r.tbl, r.conname);
+    execute format('alter table %s add constraint %I %s (company_id, %s)',
+                   r.tbl, r.conname,
+                   case r.contype when 'p' then 'primary key' else 'unique' end, r.cols);
+  end loop;
+
+  for r in
+    select i.indexrelid::regclass as idx, pg_get_indexdef(i.indexrelid) as def
+    from pg_index i
+    join pg_class c on c.oid = i.indrelid
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and i.indisunique and not i.indisprimary
+      and c.relname <> all (shared)
+      and not exists (select 1 from pg_constraint con where con.conindid = i.indexrelid)
+      and not exists (select 1 from pg_attribute a
+                      where a.attrelid = i.indrelid and a.attnum = any (i.indkey)
+                        and a.attname = 'company_id')
+  loop
+    execute format('drop index %s', r.idx);
+    execute regexp_replace(r.def, ' USING btree \(', ' USING btree (company_id, ');
+  end loop;
+end
+$$;
+
+select app.company_pass();
 
 -- ---------------------------------------------------------------------------
 -- 1. Append-only guards
@@ -33,7 +139,11 @@ begin
   if not app.is_posting() then
     raise exception 'USE_POST_FUNCTION: % is written only by posting functions', tg_table_name;
   end if;
-  perform app.assert_period_open(v_date);
+  if not app.in_company(new.company_id) then
+    raise exception 'NOT_ALLOWED: % row belongs to another company', tg_table_name
+      using errcode = '42501';
+  end if;
+  perform app.assert_period_open(v_date, new.company_id);
   return new;
 end
 $$;
@@ -154,12 +264,17 @@ begin
          = (v_old - 'updated_at' - 'updated_by' - 'version') then
     return new;               -- nothing of substance changed
   end if;
-  insert into audit_log (user_id, table_name, row_id, action, old_values, new_values)
+  insert into audit_log (company_id, user_id, table_name, row_id, action, old_values, new_values)
   values (
+    case tg_table_name
+      when 'companies' then (coalesce(v_new, v_old) ->> 'id')::uuid
+      else (coalesce(v_new, v_old) ->> 'company_id')::uuid
+    end,
     (select u.id from users u where u.id = auth.uid()),
     tg_table_name,
     coalesce(coalesce(v_new, v_old) ->> 'id',
              coalesce(v_new, v_old) ->> 'key',
+             coalesce(v_new, v_old) ->> 'user_id',
              ''),
     lower(tg_op), v_old, v_new);
   return coalesce(new, old);
@@ -169,11 +284,12 @@ $$;
 -- Records a business action (post, cancel, approve ...) from a posting function.
 create or replace function app.log_action(
   p_table text, p_row_id uuid, p_action text, p_reason text default null,
-  p_details jsonb default null) returns void
+  p_details jsonb default null,
+  p_company uuid default app.current_company_id()) returns void
 language sql security definer set search_path = public, app as
 $$
-  insert into audit_log (user_id, table_name, row_id, action, new_values, reason)
-  values ((select u.id from users u where u.id = auth.uid()),
+  insert into audit_log (company_id, user_id, table_name, row_id, action, new_values, reason)
+  values (p_company, (select u.id from users u where u.id = auth.uid()),
           p_table, p_row_id::text, p_action, p_details, p_reason)
 $$;
 
@@ -204,21 +320,23 @@ create trigger trg_audit after update on public.cash_ledger
 -- ---------------------------------------------------------------------------
 -- 3. Row-level security
 -- ---------------------------------------------------------------------------
--- read_module  'all'  = every active signed-in user may read
---              module = users whose role can view that module
+-- Every rule first requires the row's company to be the request's company.
+-- The (select ...) wrapper makes the database work that out once per query.
+-- read_module  'all'  = every active member of the company may read
+--              module = members whose role can view that module
 -- write_module null   = no direct writes (posting functions only)
---              module = users whose role can create in that module
+--              module = members whose role can create in that module
 do $$
 declare
   m record;
+  co constant text := 'company_id = (select app.current_company_id())';
 begin
   for m in
     select * from (values
       -- setup and control
       ('roles',                  'all',               'admin'),
-      ('users',                  'all',               'admin'),
       ('role_permissions',       'all',               'admin'),
-      ('company',                'all',               'admin'),
+      ('company_modules',        'all',               null),
       ('financial_years',        'all',               'admin'),
       ('period_locks',           'all',               'admin'),
       ('number_series',          'all',               'admin'),
@@ -289,27 +407,28 @@ begin
     if m.read_module = 'all' then
       execute format(
         'create policy %I on public.%I for select to authenticated
-           using (app.is_active_user())',
-        m.tbl || '_read', m.tbl);
+           using (%s)',
+        m.tbl || '_read', m.tbl, co);
     else
       execute format(
         'create policy %I on public.%I for select to authenticated
-           using (app.can(%L, ''view''))',
-        m.tbl || '_read', m.tbl, m.read_module);
+           using (%s and (select app.can(%L, ''view'')))',
+        m.tbl || '_read', m.tbl, co, m.read_module);
     end if;
     if m.write_module is not null then
       execute format(
         'create policy %I on public.%I for insert to authenticated
-           with check (app.can(%L, ''create''))',
-        m.tbl || '_insert', m.tbl, m.write_module);
+           with check (%s and (select app.can(%L, ''create'')))',
+        m.tbl || '_insert', m.tbl, co, m.write_module);
       execute format(
         'create policy %I on public.%I for update to authenticated
-           using (app.can(%L, ''create'')) with check (app.can(%L, ''create''))',
-        m.tbl || '_update', m.tbl, m.write_module, m.write_module);
+           using (%s and (select app.can(%L, ''create'')))
+           with check (%s and (select app.can(%L, ''create'')))',
+        m.tbl || '_update', m.tbl, co, m.write_module, co, m.write_module);
       execute format(
         'create policy %I on public.%I for delete to authenticated
-           using (app.can(%L, ''create''))',
-        m.tbl || '_delete', m.tbl, m.write_module);
+           using (%s and (select app.can(%L, ''create'')))',
+        m.tbl || '_delete', m.tbl, co, m.write_module);
     else
       execute format(
         'revoke insert, update, delete, truncate on public.%I from authenticated', m.tbl);
@@ -320,29 +439,97 @@ end $$;
 -- expenses: a role limited to its own entries sees and edits only those.
 alter table public.expenses enable row level security;
 create policy expenses_read on public.expenses for select to authenticated
-  using (app.can('expenses', 'view')
-         and (not app.own_only('expenses') or created_by = auth.uid()));
+  using (company_id = (select app.current_company_id())
+         and (select app.can('expenses', 'view'))
+         and (not (select app.own_only('expenses')) or created_by = (select auth.uid())));
 create policy expenses_insert on public.expenses for insert to authenticated
-  with check (app.can('expenses', 'create')
-              and (not app.own_only('expenses') or created_by = auth.uid()));
+  with check (company_id = (select app.current_company_id())
+              and (select app.can('expenses', 'create'))
+              and (not (select app.own_only('expenses')) or created_by = (select auth.uid())));
 create policy expenses_update on public.expenses for update to authenticated
-  using (app.can('expenses', 'create')
-         and (not app.own_only('expenses') or created_by = auth.uid()))
-  with check (app.can('expenses', 'create')
-              and (not app.own_only('expenses') or created_by = auth.uid()));
+  using (company_id = (select app.current_company_id())
+         and (select app.can('expenses', 'create'))
+         and (not (select app.own_only('expenses')) or created_by = (select auth.uid())))
+  with check (company_id = (select app.current_company_id())
+              and (select app.can('expenses', 'create'))
+              and (not (select app.own_only('expenses')) or created_by = (select auth.uid())));
 create policy expenses_delete on public.expenses for delete to authenticated
-  using (app.can('expenses', 'create')
-         and (not app.own_only('expenses') or created_by = auth.uid()));
+  using (company_id = (select app.current_company_id())
+         and (select app.can('expenses', 'create'))
+         and (not (select app.own_only('expenses')) or created_by = (select auth.uid())));
 
 -- attachments: any active user may add a file; only an admin may remove one.
 alter table public.attachments enable row level security;
 create policy attachments_read on public.attachments for select to authenticated
-  using (app.is_active_user());
+  using (company_id = (select app.current_company_id()));
 create policy attachments_insert on public.attachments for insert to authenticated
-  with check (uploaded_by = auth.uid());
+  with check (company_id = (select app.current_company_id()) and uploaded_by = (select auth.uid()));
 create policy attachments_delete on public.attachments for delete to authenticated
-  using (app.can('admin', 'create'));
+  using (company_id = (select app.current_company_id()) and (select app.can('admin', 'create')));
 revoke update on public.attachments from authenticated;
+
+-- The tables shared by all companies have rules of their own.
+
+-- Other users with a place in the current company.
+create or replace function app.shares_company(p_user uuid) returns boolean
+language sql stable security definer set search_path = public, app as
+$$
+  select exists (select 1 from company_members m
+                 where m.user_id = p_user and m.company_id = app.current_company_id())
+$$;
+
+-- The companies the signed-in user belongs to, for the company chooser.
+create or replace function app.my_company_ids() returns setof uuid
+language sql stable security definer set search_path = public, app as
+$$
+  select m.company_id
+  from company_members m
+  join companies c on c.id = m.company_id
+  join users u on u.id = m.user_id
+  where m.user_id = auth.uid() and m.is_active and u.is_active and c.status <> 'closed'
+$$;
+
+-- users: a person reads their own row and the people of the current company,
+-- and may change their own name, phone and language. Rows are created by
+-- functions.
+alter table public.users enable row level security;
+create policy users_read on public.users for select to authenticated
+  using (id = (select auth.uid()) or app.shares_company(id));
+create policy users_update on public.users for update to authenticated
+  using (id = (select auth.uid())) with check (id = (select auth.uid()));
+revoke insert, update, delete, truncate on public.users from authenticated;
+grant update (full_name, phone, language) on public.users to authenticated;
+
+-- companies: a member reads the companies they belong to. An admin of the
+-- current company may edit its profile, but never its status.
+alter table public.companies enable row level security;
+create policy companies_read on public.companies for select to authenticated
+  using (id in (select app.my_company_ids()));
+create policy companies_update on public.companies for update to authenticated
+  using (id = (select app.current_company_id()) and (select app.can('admin', 'create')))
+  with check (id = (select app.current_company_id()) and (select app.can('admin', 'create')));
+revoke insert, update, delete, truncate on public.companies from authenticated;
+grant update (legal_name, trade_name, address_line1, address_line2, city, state_code,
+              pincode, phone, email, pan, cin, gst_registered, gstin, udyam_no,
+              bank_name, bank_account_no, bank_ifsc, invoice_terms, logo_path)
+  on public.companies to authenticated;
+
+-- company_members: a person reads their own memberships and those of the
+-- current company. An admin of the current company manages its members.
+alter table public.company_members enable row level security;
+create policy company_members_read on public.company_members for select to authenticated
+  using (user_id = (select auth.uid()) or company_id = (select app.current_company_id()));
+create policy company_members_insert on public.company_members for insert to authenticated
+  with check (company_id = (select app.current_company_id()) and (select app.can('admin', 'create')));
+create policy company_members_update on public.company_members for update to authenticated
+  using (company_id = (select app.current_company_id()) and (select app.can('admin', 'create')))
+  with check (company_id = (select app.current_company_id()) and (select app.can('admin', 'create')));
+create policy company_members_delete on public.company_members for delete to authenticated
+  using (company_id = (select app.current_company_id()) and (select app.can('admin', 'create')));
+
+-- platform_staff: no rule at all, so no signed-in user can read or write it.
+alter table public.platform_staff enable row level security;
+revoke all on public.platform_staff from authenticated;
 
 -- Nobody signs in anonymously.
 revoke all on all tables in schema public from anon;
@@ -354,7 +541,11 @@ grant execute on all functions in schema app to authenticated, service_role;
 -- ---------------------------------------------------------------------------
 -- 4. Self-check
 -- ---------------------------------------------------------------------------
-do $$
+-- A function, so that every later migration that adds a table can end with
+--   select app.self_check();
+create or replace function app.self_check() returns void
+language plpgsql as
+$$
 declare
   missing text;
 begin
@@ -377,4 +568,69 @@ begin
   if missing is not null then
     raise exception 'SELF_CHECK: audit trigger is missing on: %', missing;
   end if;
-end $$;
+
+  -- Every table except the shared ones has a required company_id.
+  select string_agg(c.relname, ', ') into missing
+  from pg_class c
+  join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and c.relkind = 'r'
+    and c.relname not in ('users','companies','platform_staff','audit_log')
+    and not exists (select 1 from pg_attribute a
+                    where a.attrelid = c.oid and a.attname = 'company_id'
+                      and a.attnotnull and not a.attisdropped);
+  if missing is not null then
+    raise exception 'SELF_CHECK: company_id is missing on: %', missing;
+  end if;
+
+  -- Every link between two company tables carries the company.
+  select string_agg(con.conrelid::regclass || '.' || con.conname, ', ') into missing
+  from pg_constraint con
+  join pg_class c on c.oid = con.conrelid
+  join pg_namespace n on n.oid = c.relnamespace
+  join pg_class p on p.oid = con.confrelid
+  where n.nspname = 'public' and con.contype = 'f'
+    and c.relname not in ('users','companies','platform_staff','audit_log')
+    and p.relname not in ('users','companies','platform_staff','audit_log')
+    and p.relnamespace = n.oid
+    and not exists (select 1 from unnest(con.conkey) as k(attnum)
+                    join pg_attribute a on a.attrelid = con.conrelid and a.attnum = k.attnum
+                    where a.attname = 'company_id');
+  if missing is not null then
+    raise exception 'SELF_CHECK: these links do not carry the company: %', missing;
+  end if;
+
+  -- Every uniqueness rule on a company table is per company.
+  select string_agg(i.indexrelid::regclass::text, ', ') into missing
+  from pg_index i
+  join pg_class c on c.oid = i.indrelid
+  join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and i.indisunique
+    and c.relname not in ('users','companies','platform_staff','audit_log')
+    and not exists (select 1 from pg_attribute a
+                    where a.attrelid = i.indrelid and a.attnum = any (i.indkey)
+                      and a.attname = 'company_id')
+    and not (i.indisprimary and i.indnatts = 1
+             and exists (select 1 from pg_attribute a
+                         where a.attrelid = i.indrelid and a.attnum = i.indkey[0]
+                           and a.attname = 'id'));
+  if missing is not null then
+    raise exception 'SELF_CHECK: these uniqueness rules are not per company: %', missing;
+  end if;
+
+  -- Every row rule on a company table tests the company.
+  select string_agg(pol.tablename || '.' || pol.policyname, ', ') into missing
+  from pg_policies pol
+  where pol.schemaname = 'public'
+    and pol.tablename not in ('users','companies','platform_staff')
+    and coalesce(pol.qual, '') || coalesce(pol.with_check, '') not like '%current_company_id%';
+  if missing is not null then
+    raise exception 'SELF_CHECK: these row rules do not test the company: %', missing;
+  end if;
+end
+$$;
+
+-- Both helpers change or read the catalogue; a signed-in user has no use for them.
+revoke execute on function app.company_pass() from public, anon, authenticated;
+revoke execute on function app.self_check() from public, anon, authenticated;
+
+select app.self_check();

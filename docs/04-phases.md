@@ -6,6 +6,11 @@ exit test passes, and the next phase does not start before that.
 The whole schema is applied in Setup. Later phases add functions, screens and
 tests; they change the schema only through a new migration.
 
+Since 30 December 2026 the system is built for many companies in one database
+(`07-companies.md`). These six phases deliver the first company, Vinay Pumps.
+Every function and test written in them works for any company and is tested
+with two.
+
 Estimated duration: about 15 weeks. The plan's earlier figure of 12 weeks was
 set before first-in-first-out costing and GST were added.
 
@@ -24,16 +29,22 @@ set before first-in-first-out costing and GST were added.
       `CLAUDE.md` (26 December 2026, branch `develop`).
 - [x] Add the Next.js app (App Router, TypeScript). Next.js 16, every page
       under `/en` or `/hi` (26 December 2026).
+- [x] Many-company foundation (30 December 2026): `companies`,
+      `company_members`, `company_modules`, `platform_staff`; `company_id` on
+      every table; links and uniqueness per company; row rules; self-check;
+      `create_company`; tests with two companies (`07-companies.md`).
 - [ ] Buy and set up the Hostinger VPS, then install self-hosted Supabase on
-      it and apply the migrations and the seed (`06-hosting.md`).
+      it and apply the migrations (`06-hosting.md`).
+- [ ] Create the first company, Vinay Pumps, and its Owner with
+      `public.create_company`.
 - [ ] Nightly database dump copied off the server; one restore tried.
 - [ ] `supabase db reset` applies all migrations and the seed without error.
 - [ ] Generate TypeScript types from the database; commit them.
 - [ ] Add pgTAP. Port `tests/local/smoke.sql` to pgTAP files under `supabase/tests/`.
 - [ ] Add Playwright with one sign-in test.
-- [x] CI on every push: fresh database, migrations, seed, smoke test and
-      concurrency test (`.github/workflows/database-checks.yml`). First run
-      green on 26 December 2026.
+- [x] CI on every push: fresh database, migrations, smoke test, separation
+      tests and concurrency test (`.github/workflows/database-checks.yml`).
+      First run green on 26 December 2026.
 - [x] Lint, type check, unit tests and a production build in CI
       (`.github/workflows/web-checks.yml`).
 - [ ] Add pgTAP and Playwright to CI.
@@ -45,7 +56,10 @@ set before first-in-first-out costing and GST were added.
       and the search, financial-year chip, alerts bell and account menu in
       the top bar.
 - [ ] Sign-in with password for all; one-time code as well for Owner and Accountant.
-- [ ] Setup screens: company profile, users and roles, settings, number series
+- [ ] After sign-in, choose the company (skipped when the person has one). The
+      one place that creates the Supabase client sends `x-company-id` on every
+      request.
+- [ ] Setup screens: company profile, members and roles, settings, number series
       (with starting numbers), financial years, lock and unlock month.
 - [ ] Mock-ups for the Owner. Drawn, in `design/preview/`: Dashboard, Invoice
       form, Daily Expenses, Stock on hand, Production batch, Attendance, and the

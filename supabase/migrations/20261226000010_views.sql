@@ -1,24 +1,29 @@
 -- 0010 Views. Every balance and report reads the ledgers through these.
--- All views run with the caller's rights, so row-level security applies.
+-- All views run with the caller's rights, so row-level security applies: a
+-- signed-in user sees the current company's rows only. Every view also carries
+-- company_id, so a job that runs as the service role (which sees all
+-- companies) can tell them apart and must filter on it.
 
 -- ---------------------------------------------------------------------------
 -- Party balance: above zero = receivable, below zero = payable.
 -- ---------------------------------------------------------------------------
 create view public.v_party_balances with (security_invoker = true) as
-select p.id   as party_id,
+select p.company_id,
+       p.id   as party_id,
        p.code,
        p.name,
        coalesce(sum(l.debit), 0) - coalesce(sum(l.credit), 0) as balance
 from public.parties p
 left join public.party_ledger l on l.party_id = p.id
-group by p.id, p.code, p.name;
+group by p.company_id, p.id, p.code, p.name;
 
 -- ---------------------------------------------------------------------------
 -- Invoice outstanding = grand total - credit notes - receipt allocations - written off.
 -- Posting rules keep this at zero or above.
 -- ---------------------------------------------------------------------------
 create view public.v_invoice_outstanding with (security_invoker = true) as
-select i.id            as invoice_id,
+select i.company_id,
+       i.id            as invoice_id,
        i.doc_no,
        i.doc_date,
        i.due_date,
@@ -56,7 +61,8 @@ where i.status = 'posted';
 
 -- Unallocated part of each posted receipt: this is the customer's credit.
 create view public.v_receipt_unallocated with (security_invoker = true) as
-select c.id as receipt_id,
+select c.company_id,
+       c.id as receipt_id,
        c.doc_no,
        c.doc_date,
        c.customer_id,
@@ -83,7 +89,8 @@ where c.status = 'posted'
 -- Bill outstanding = grand total - debit notes - payment allocations - written off.
 -- ---------------------------------------------------------------------------
 create view public.v_bill_outstanding with (security_invoker = true) as
-select b.id               as bill_id,
+select b.company_id,
+       b.id               as bill_id,
        b.doc_no,
        b.supplier_bill_no,
        b.doc_date,
@@ -120,7 +127,8 @@ left join lateral (
 where b.status = 'posted';
 
 create view public.v_payment_unallocated with (security_invoker = true) as
-select s.id as payment_id,
+select s.company_id,
+       s.id as payment_id,
        s.doc_no,
        s.doc_date,
        s.supplier_id,
@@ -145,19 +153,21 @@ where s.status = 'posted' and s.kind = 'payment';
 -- Cash and bank balance per account.
 -- ---------------------------------------------------------------------------
 create view public.v_account_balances with (security_invoker = true) as
-select a.id   as account_id,
+select a.company_id,
+       a.id   as account_id,
        a.name,
        a.type,
        coalesce(sum(l.money_in), 0) - coalesce(sum(l.money_out), 0) as balance
 from public.accounts a
 left join public.cash_ledger l on l.account_id = a.id
-group by a.id, a.name, a.type;
+group by a.company_id, a.id, a.name, a.type;
 
 -- ---------------------------------------------------------------------------
 -- Stock on hand, with value at first-in-first-out cost.
 -- ---------------------------------------------------------------------------
 create view public.v_stock_on_hand with (security_invoker = true) as
-select b.item_id,
+select b.company_id,
+       b.item_id,
        i.code       as item_code,
        i.name       as item_name,
        i.item_type,
@@ -177,7 +187,8 @@ join public.locations l on l.id = b.location_id;
 -- GST registers (GST bills only; credit and debit notes appear as negatives).
 -- ---------------------------------------------------------------------------
 create view public.v_gst_sales_register with (security_invoker = true) as
-select 'invoice'::text      as doc_kind,
+select i.company_id,
+       'invoice'::text      as doc_kind,
        i.id                 as doc_id,
        i.doc_no,
        i.doc_date,
@@ -198,7 +209,8 @@ from public.sales_invoices i
 join public.sales_invoice_lines l on l.invoice_id = i.id
 where i.status = 'posted' and i.bill_type = 'gst'
 union all
-select 'credit_note',
+select r.company_id,
+       'credit_note',
        r.id,
        r.doc_no,
        r.doc_date,
@@ -223,7 +235,8 @@ left join public.sales_invoices i on i.id = r.invoice_id
 where r.status = 'posted' and r.bill_type = 'gst';
 
 create view public.v_gst_purchase_register with (security_invoker = true) as
-select 'bill'::text        as doc_kind,
+select b.company_id,
+       'bill'::text        as doc_kind,
        b.id                as doc_id,
        b.doc_no,
        b.supplier_bill_no,
@@ -245,7 +258,8 @@ join public.purchase_bill_lines l on l.bill_id = b.id
 join public.parties p             on p.id = b.supplier_id
 where b.status = 'posted' and b.has_gst
 union all
-select 'debit_note',
+select r.company_id,
+       'debit_note',
        r.id,
        r.doc_no,
        b.supplier_bill_no,
@@ -271,7 +285,8 @@ where r.status = 'posted' and r.has_gst;
 
 -- HSN summary of outward supplies, by month.
 create view public.v_hsn_summary with (security_invoker = true) as
-select date_trunc('month', doc_date)::date as month,
+select company_id,
+       date_trunc('month', doc_date)::date as month,
        hsn_code,
        gst_rate,
        sum(qty)           as qty,
@@ -280,11 +295,12 @@ select date_trunc('month', doc_date)::date as month,
        sum(sgst_amount)   as sgst,
        sum(igst_amount)   as igst
 from public.v_gst_sales_register
-group by 1, 2, 3;
+group by 1, 2, 3, 4;
 
 -- Non-GST bills (bills of supply), and those that carry a taxable item.
 create view public.v_non_gst_register with (security_invoker = true) as
-select i.id as invoice_id,
+select i.company_id,
+       i.id as invoice_id,
        i.doc_no,
        i.doc_date,
        i.customer_id,
@@ -306,33 +322,36 @@ where i.status = 'posted' and i.bill_type = 'non_gst' and not i.is_opening;
 -- ---------------------------------------------------------------------------
 create view public.v_health_check with (security_invoker = true) as
 -- stock balance quantity and value against the stock ledger
-select 'stock_balance_vs_ledger'::text as check_name,
+select coalesce(b.company_id, g.company_id) as company_id,
+       'stock_balance_vs_ledger'::text as check_name,
        coalesce(b.item_id, g.item_id)::text || ':' || coalesce(b.location_id, g.location_id)::text as ref,
        coalesce(b.qty_on_hand, 0)::numeric as cached,
        coalesce(g.qty, 0)::numeric         as from_ledger
 from public.stock_balances b
 full join (
-  select item_id, location_id, sum(qty) as qty, sum(value) as value
-  from public.stock_ledger group by 1, 2
-) g on g.item_id = b.item_id and g.location_id = b.location_id
+  select company_id, item_id, location_id, sum(qty) as qty, sum(value) as value
+  from public.stock_ledger group by 1, 2, 3
+) g on g.company_id = b.company_id and g.item_id = b.item_id and g.location_id = b.location_id
 where coalesce(b.qty_on_hand, 0) <> coalesce(g.qty, 0)
    or coalesce(b.value, 0) <> coalesce(g.value, 0)
 union all
 -- open layers against the stock balance
-select 'stock_layers_vs_balance',
+select coalesce(b.company_id, y.company_id),
+       'stock_layers_vs_balance',
        coalesce(b.item_id, y.item_id)::text || ':' || coalesce(b.location_id, y.location_id)::text,
        coalesce(b.qty_on_hand, 0)::numeric,
        coalesce(y.qty, 0)::numeric
 from public.stock_balances b
 full join (
-  select item_id, location_id, sum(qty_remaining) as qty, sum(value_remaining) as value
-  from public.stock_layers group by 1, 2
-) y on y.item_id = b.item_id and y.location_id = b.location_id
+  select company_id, item_id, location_id, sum(qty_remaining) as qty, sum(value_remaining) as value
+  from public.stock_layers group by 1, 2, 3
+) y on y.company_id = b.company_id and y.item_id = b.item_id and y.location_id = b.location_id
 where coalesce(b.qty_on_hand, 0) <> coalesce(y.qty, 0)
    or coalesce(b.value, 0) <> coalesce(y.value, 0)
 union all
 -- party ledger against open documents
-select 'party_ledger_vs_documents',
+select p.company_id,
+       'party_ledger_vs_documents',
        p.id::text,
        coalesce(pl.balance, 0)::numeric,
        (coalesce(inv.outstanding, 0) - coalesce(rc.unallocated, 0)
@@ -351,3 +370,7 @@ left join lateral (select sum(unallocated) as unallocated
 where coalesce(pl.balance, 0)
       <> coalesce(inv.outstanding, 0) - coalesce(rc.unallocated, 0)
          - coalesce(bill.outstanding, 0) + coalesce(pay.unallocated, 0);
+
+-- Migration 0009 took every right on the tables away from visitors who are not
+-- signed in. The views were made after it, so say it for them too.
+revoke all on all tables in schema public from anon;

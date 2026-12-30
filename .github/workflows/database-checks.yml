@@ -1,8 +1,9 @@
 name: Database checks
 
 # Runs on every push and pull request: builds a fresh PostgreSQL 16 database
-# from the migrations and the seed, then runs the smoke test and the
-# invoice-numbering concurrency test. A red run means the change must not merge.
+# from the migrations, creates two companies, and runs the smoke test, the
+# tests that one company cannot reach another's data, and the invoice-numbering
+# concurrency test. A red run means the change must not merge.
 
 on:
   push:
@@ -29,7 +30,9 @@ jobs:
       PGPASSWORD: postgres
     steps:
       - uses: actions/checkout@v4
-      - name: Fresh database, migrations, seed and smoke test
+      - name: Fresh database, two companies, smoke test and separation tests
         run: bash tests/local/run.sh
-      - name: Twenty invoices posted at once take twenty numbers
+      - name: Twenty invoices in each company posted at once take consecutive numbers
         run: bash tests/local/concurrency.sh
+      - name: Eight deliberate faults in the separation of companies are each caught
+        run: bash tests/local/faults.sh
