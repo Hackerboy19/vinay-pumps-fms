@@ -142,7 +142,8 @@ begin
   if tg_op <> 'INSERT' then v_old := (to_jsonb(old) ->> v_col)::date; end if;
   if exists (
     select 1 from public.payroll_runs r
-    where r.status <> 'draft'
+    where r.company_id = (to_jsonb(coalesce(new, old)) ->> 'company_id')::uuid
+      and r.status <> 'draft'
       and r.month in (date_trunc('month', v_new)::date, date_trunc('month', v_old)::date)
   ) then
     raise exception 'PAYROLL_LOCKED: payroll for that month is approved; pay the correction as an arrear';

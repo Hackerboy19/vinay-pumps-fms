@@ -21,7 +21,7 @@ $$
 declare
   inv        sales_invoices;
   cust       parties;
-  co         company;
+  co         companies;
   v_gst      boolean;
   v_pos      char(2);
   v_inter    boolean := false;
@@ -39,16 +39,17 @@ begin
   perform app.require('sales', 'create');
   perform set_config('app.posting', 'on', true);
 
-  select * into inv from sales_invoices where id = p_id for update;
+  select * into inv from sales_invoices
+  where id = p_id and app.in_company(company_id) for update;
   if not found then
     raise exception 'NOT_FOUND: sales invoice %', p_id;
   end if;
   if inv.status <> 'draft' then
     raise exception 'NOT_DRAFT: this sales invoice is already %', inv.status;
   end if;
-  perform app.assert_doc_date(inv.doc_date);
+  perform app.assert_doc_date(inv.doc_date, inv.company_id);
 
-  select * into co from company;
+  select * into co from companies where id = inv.company_id;
   if not found then
     raise exception 'NO_COMPANY: set up the company profile first';
   end if;
@@ -132,7 +133,7 @@ begin
     from sales_invoice_lines where invoice_id = p_id;
 
     v_sum   := v_taxable + v_cgst + v_sgst + v_igst;
-    v_grand := case when coalesce(app.setting_bool('round_invoice_total'), true)
+    v_grand := case when coalesce(app.setting_bool('round_invoice_total', inv.company_id), true)
                     then round(v_sum, 0) else v_sum end;
   end if;
 
@@ -142,7 +143,7 @@ begin
 
   -- Credit limit: blocks only when the setting is on; the UI warns otherwise.
   if cust.credit_limit is not null
-     and coalesce(app.setting_bool('block_over_credit_limit'), false)
+     and coalesce(app.setting_bool('block_over_credit_limit', inv.company_id), false)
      and not app.can('admin', 'approve') then
     select coalesce(sum(debit), 0) - coalesce(sum(credit), 0) into v_balance
     from party_ledger where party_id = cust.id;
@@ -156,7 +157,7 @@ begin
             case when inv.is_opening then 'opening'
                  when v_gst then 'gst_invoice'
                  else 'non_gst_invoice' end,
-            inv.doc_date);
+            inv.doc_date, inv.company_id);
 
   update sales_invoices
   set doc_no             = v_no,
@@ -180,13 +181,15 @@ begin
       grand_total        = v_grand
   where id = p_id;
 
-  insert into party_ledger (txn_date, party_id, debit, txn_type, source_table, source_id, narration)
-  values (inv.doc_date, inv.customer_id, v_grand,
+  insert into party_ledger (company_id, txn_date, party_id, debit, txn_type, source_table,
+                            source_id, narration)
+  values (inv.company_id, inv.doc_date, inv.customer_id, v_grand,
           case when inv.is_opening then 'opening' else 'invoice' end,
           'sales_invoices', p_id, v_no);
 
   perform app.log_action('sales_invoices', p_id, 'post', null,
-                         jsonb_build_object('doc_no', v_no, 'grand_total', v_grand));
+                         jsonb_build_object('doc_no', v_no, 'grand_total', v_grand),
+                         inv.company_id);
   return v_no;
 end
 $$;
@@ -203,7 +206,8 @@ begin
   perform app.require('sales', 'cancel');
   perform set_config('app.posting', 'on', true);
 
-  select * into inv from sales_invoices where id = p_id for update;
+  select * into inv from sales_invoices
+  where id = p_id and app.in_company(company_id) for update;
   if not found then
     raise exception 'NOT_FOUND: sales invoice %', p_id;
   end if;
@@ -213,7 +217,7 @@ begin
   if btrim(coalesce(p_reason, '')) = '' then
     raise exception 'REASON_REQUIRED: give a reason for cancelling';
   end if;
-  perform app.assert_period_open(inv.doc_date);
+  perform app.assert_period_open(inv.doc_date, inv.company_id);
 
   if exists (select 1 from receipt_allocations where invoice_id = p_id) then
     raise exception 'HAS_RECEIPTS: remove the receipt allocations from % first', inv.doc_no;
@@ -232,9 +236,9 @@ begin
   where source_table = 'sales_invoices' and source_id = p_id and not is_reversal;
 
   -- The reversing row carries the invoice's own date, so that month nets to zero.
-  insert into party_ledger (txn_date, party_id, credit, txn_type, source_table, source_id,
-                            narration, is_reversal, reverses_id)
-  values (v_led.txn_date, v_led.party_id, v_led.debit, v_led.txn_type, 'sales_invoices', p_id,
+  insert into party_ledger (company_id, txn_date, party_id, credit, txn_type, source_table,
+                            source_id, narration, is_reversal, reverses_id)
+  values (inv.company_id, v_led.txn_date, v_led.party_id, v_led.debit, v_led.txn_type, 'sales_invoices', p_id,
           'Cancelled ' || inv.doc_no, true, v_led.id);
 
   update sales_invoices

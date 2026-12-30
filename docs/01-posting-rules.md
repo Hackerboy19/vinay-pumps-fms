@@ -12,15 +12,23 @@ Two functions are already built and tested as the pattern to copy:
 Every posting or cancelling function follows these nine steps, in this order,
 inside one transaction.
 
-1. `perform app.require(module, action)` to check the permission.
+1. `perform app.require(module, action)` to check the permission. It also
+   checks that the user is a member of the request's company, that the company
+   is not view-only, and that the module is switched on.
 2. `perform set_config('app.posting', 'on', true)` to raise the posting flag.
-3. `select … for update` on the header row.
+3. `select … where id = p_id and app.in_company(company_id) for update` on the
+   header row. A document of another company is `NOT_FOUND`.
 4. Check status, date, period and masters.
 5. Recompute every figure from the lines. Totals sent by the client are never trusted.
-6. `app.next_doc_no(doc_type, doc_date)` to take the number.
-7. Insert the ledger rows.
+6. `app.next_doc_no(doc_type, doc_date, company_id)` to take the number.
+7. Insert the ledger rows, each with the document's `company_id`.
 8. Stamp the header: `doc_no`, `status`, `posted_at`, `posted_by`, frozen values.
-9. `app.log_action(table, id, action, reason, details)`.
+9. `app.log_action(table, id, action, reason, details, company_id)`.
+
+From step 3 on, the company is the document's own `company_id`, passed to every
+helper by name. A posting function runs with the owner's rights and passes
+every row rule, so this is what keeps it inside one company
+(`07-companies.md`, section 5).
 
 Fixed rules:
 
@@ -33,7 +41,7 @@ Fixed rules:
   reversing rows with the original date, so that month nets to zero. After the
   month is locked, correct with a credit note, debit note or a new entry.
 - A cancelled document keeps its number. Numbers are never reused.
-- Dates: every posting function calls `app.assert_doc_date(doc_date)`. The date
+- Dates: every posting function calls `app.assert_doc_date(doc_date, company_id)`. The date
   may not be after `app.today()`, may not be more than `backdate_days_limit`
   days before today unless the user has `admin / approve`, and must fall in an
   open period.

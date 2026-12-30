@@ -9,19 +9,28 @@ or `tests/local/concurrency.sh`.
 
 ## How to write them
 
-- Database tests use pgTAP, one file per section, under `supabase/tests/`.
+- Database tests are SQL scripts under `tests/local/`, run by `run.sh` on plain
+  PostgreSQL. They run twice in CI: on a server that grants nothing by default
+  (Amazon Aurora) and on one that grants everything (classic Supabase).
 - Each test runs in a transaction that is rolled back.
 - Tests use fixed dates in December 2026. Freeze the clock by replacing
   `app.today()` inside the test transaction, for example to return `2026-12-31`.
 - Run as the Owner unless the test names another role. Switch user with
   `set_config('request.jwt.claim.sub', '<user id>', true)` and `set local role authenticated`.
+- A request also names its company. Set it with
+  `set_config('request.headers', '{"x-company-id":"<company id>"}', true)`.
+  Without it every read returns no rows.
+- Every test file uses two companies and ends by showing that the second sees
+  and changes nothing of what the test did in the first.
 - After every test, `select count(*) from v_health_check` must be 0.
 - Screen tests (marked UI) use Playwright against the test database.
 
 ## Fixtures
 
-Company in Rajasthan (state 08), GST-registered. Financial year 2026-27.
-Settings as seeded. December 2026 has 31 days.
+Company A in Rajasthan (state 08), GST-registered, runs every scenario.
+Company B in Gujarat (state 24), GST-registered, holds the same codes and is
+there to prove separation. Both are made with `public.create_company`, first
+financial year 2026-27, settings as created. December 2026 has 31 days.
 
 | Code | What | Details |
 | --- | --- | --- |
@@ -272,7 +281,7 @@ Phase: 1 money core, 2 stock, 3 people, 4 reports and hardening.
 | No. | Phase | When | Then |
 | --- | --- | --- | --- |
 | 52 | 4, UI | A draft is created with the network off, then the network returns. Post is pressed while offline | The draft syncs once, with one row. Post is refused offline with a clear message |
-| 53 | 1 | A user's `is_active` is set to false | Every read returns no rows and every function fails with `NOT_ALLOWED` |
+| 53 | 1 | A user's `is_active` is set to false, or their membership of the company is | Every read returns no rows and every function fails with `NO_ACTIVE_COMPANY` (run) |
 | 54 | 1 | A ledger row or an audit row is updated or deleted | `APPEND_ONLY` (run). Every post and cancel has an audit row (run) |
 | 55 | 4 | Last night's backup is restored into the test database | Row counts match and `v_health_check` is empty |
 | 56 | 1 | Two users save the same draft from version N | The first changes one row and the version becomes N + 1. The second changes none (run) |
@@ -280,3 +289,23 @@ Phase: 1 money core, 2 stock, 3 people, 4 reports and hardening.
 | 58 | 1 | A Sales user reads payroll, inserts a ledger row, enters a purchase bill, cancels a bill | No rows; permission denied; row-level security error; `NOT_ALLOWED` (run) |
 | 59 | 4 | A cache row is deliberately altered in a test | `v_health_check` returns that row; it is empty before (run) |
 | 60 | 4 | A full dump is restored to plain PostgreSQL with the auth stub | `tests/local/run.sh` passes on it |
+
+## Company separation
+
+Nine cases beside the sixty. All are asserted against the real database by
+`tests/local/separation.sql` **(run)**. Company B's Owner is the one trying.
+
+| No. | When | Then |
+| --- | --- | --- |
+| S1 | Company A has rows in at least twenty tables | So there is something to hide |
+| S2 | B's Owner reads every table and every view | Not one row of A. B's own rows are there |
+| S3 | B's Owner inserts a row marked as A's; makes a bill of B for a customer of A; adds a line with an item of A; updates and deletes A's rows; posts and cancels A's bills; changes B's own status | Row-level security error; `WRONG_PARTY_ROLE`; foreign key error; no row changed; `NOT_FOUND`; permission denied |
+| S4 | A request names a company the user is not a member of, no company, or a value that is not an id. A platform admin uses the client app | No rows anywhere; functions fail with `NO_ACTIVE_COMPANY` |
+| S5 | The same cross-company rows are written by a superuser, who passes every row rule | The links refuse them; the ledger guard refuses a row for another company |
+| S6 | B is set view-only, then closed | View-only: reads work, writes fail, posting fails with `COMPANY_READ_ONLY`. Closed: nothing can be read |
+| S7 | The sales module is switched off for B | B reads no bills and posting fails with `MODULE_OFF`. A is unaffected |
+| S8 | A member of A is switched off. A's Owner is made a Viewer in B | The first reads nothing. The second is an Owner in A and a Viewer in B, each in its own request |
+| S9 | A has locked November and approved December's payroll. B posts a bill dated in November and marks attendance in December. B changes a setting | Both succeed; B's bill takes B's next number; A's setting is unchanged |
+
+`tests/local/concurrency.sh` posts twenty bills in each company at the same
+moment: each company's numbers run without a gap or a duplicate **(run)**.

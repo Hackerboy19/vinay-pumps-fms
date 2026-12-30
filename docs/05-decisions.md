@@ -10,13 +10,36 @@ What is settled, what is still open, and where this pack changed the plan.
 | Stock valuation | First-in-first-out | `stock_layers`, `stock_layer_issues`; posting rules section 7 |
 | Monthly staff and absences | Pay is cut for unpaid absent days | Posting rules section 8.1 |
 | Shifts | Set as needed for each employee and each day | `shifts`, `employees.default_shift_id`, `attendance.shift_id`, `production_batches.shift_id` |
-| Hosting | A Hostinger VPS (KVM 2, Mumbai, Ubuntu 24.04 with Docker) runs everything: self-hosted Supabase (PostgreSQL, sign-in, API) and the web app. Hostinger's Business web hosting offers only MySQL, so it is not used for the database | Phase 0; `06-hosting.md` |
-| Backups | Ours to run, since self-hosted Supabase has no managed backups: Hostinger weekly VPS backup plus a nightly database dump kept off the server, and a restore rehearsed before go-live | Phase 0 and Phase 4 |
+| Hosting | Replaced on 30 December 2026, see below. It was a Hostinger VPS running self-hosted Supabase; the server was never bought | `06-hosting.md` |
+| Backups | A copy outside the database provider and a restore rehearsed before go-live. The details wait for the database | Phase 0 and Phase 4 |
 | Language | English and Hindi, switchable per user | Web app, from the first screen |
 | Phones | Attendance and Daily Expenses must work well on a phone; the rest must be usable on one | Web app layout |
 | Bills | A bill prints and saves as PDF and can be shared on WhatsApp | Phase 1 |
 | Exports | Registers and reports download as Excel files for the accountant | Phase 1 onwards |
 | Code | GitHub repository `Hackerboy19/vinay-pumps-fms`; work goes to `develop`, releases to `main`; every push runs the database checks | `.github/workflows/database-checks.yml` |
+
+## Settled on 30 December 2026: one system for many companies
+
+| Decision | Answer | Where it lives |
+| --- | --- | --- |
+| Who the system is for | Vinay Pumps first, then other factories. The developer states that he owns the code and may sell it to others | `07-companies.md` |
+| How companies share it | One database. Every business row carries `company_id`; nothing is shared between companies | Migrations `…000001` and `…000009` |
+| How a request names its company | The `x-company-id` request header, accepted only when the signed-in user is an active member of that company | `app.current_company_id()` |
+| Roles, permissions, settings, number series, financial years | Each company has its own | `app.seed_company` |
+| A person in several companies | Allowed, with a role in each | `company_members` |
+| A company that stops paying | Becomes view-only, then closed. Its data is never deleted for non-payment | `companies.status` |
+| Starter data | Written when a company is created; `seed.sql` is empty | `public.create_company` |
+
+## Settled on 30 December 2026: where it runs
+
+| Decision | Answer | Where it lives |
+| --- | --- | --- |
+| Web app | Vercel, project `vinay-pumps-fms`, production from `main` | `06-hosting.md` |
+| Database | Amazon Aurora PostgreSQL, created through Vercel. The owner chose AWS after Vercel refused a third free Supabase database | `06-hosting.md` |
+| Sign-in and API | Supabase's are not used. The app talks to the database from the server and has its own sign-in, still to be built | `06-hosting.md`, "What choosing AWS changes" |
+| Loading the database | A production build on Vercel does it; nobody does it by hand | `scripts/migrate.mjs` |
+| Rights on tables | Every grant is written in the migrations; nothing depends on what a server grants by default | Migration `…000009`, section 3 |
+| Another app's database | Never shared. The deploy script refuses a database that holds tables it did not create | `scripts/migrate.mjs` |
 
 ## Open, with the default the build follows
 
@@ -34,9 +57,12 @@ Each default is a setting or a seed value, so changing it later needs no code ch
 | 8 | Expense approval threshold and who closes the day | Above ₹5,000 needs approval; the cashier closes | `settings.expense_approval_threshold` |
 | 9 | Go-live date and source of opening balances | 1 April 2027 | Phase 5 |
 | 10 | Hosting | Settled above: Hostinger VPS | Phase 0 |
-| 11 | State of registration | Rajasthan (08) | `company.state_code` |
-| 12 | Is the company a registered micro or small enterprise | Not printed on bills | `company.udyam_no` |
+| 11 | State of registration | Rajasthan (08) | `companies.state_code` |
+| 12 | Is the company a registered micro or small enterprise | Not printed on bills | `companies.udyam_no` |
 | 13 | Internet reliability at the factory | Drafts offline, posting online | Phase 4 |
+| 14 | Where the database runs | Settled above: Amazon Aurora PostgreSQL through Vercel | `06-hosting.md` |
+| 15 | How sign-in is built without Supabase: the library, and how one-time codes are sent | Not chosen | Before the sign-in screen |
+| 16 | A paid Vercel plan. The Hobby plan is for personal, non-commercial use | Hobby, while nothing is sold | Before a paying client uses it |
 
 For the accountant to confirm before go-live: the GST rate and HSN code of each
 item; which sales, if any, may go on a non-GST bill; how non-GST bills already
@@ -62,3 +88,7 @@ the rule. The SQL and these documents win over the plan document where they diff
 | 11 | Expense category Maintenance added to the workbook's nine | Paying for a maintenance job creates an expense voucher |
 | 12 | Cancel is allowed only while the document's month is open; the reversal carries the document's date | Month totals stay stable once a month is locked |
 | 13 | Estimate revised from 12 to about 15 weeks | First-in-first-out and GST were added after the first estimate |
+| 14 | 66 tables, not 63: the single-row `company` became `companies`, and `company_members`, `company_modules` and `platform_staff` were added. Every other table gained `company_id` | The system is sold to many companies |
+| 15 | A person's role and employee record moved from `users` to `company_members` | A person can belong to several companies, with a role in each |
+| 16 | Three new error codes: `NO_ACTIVE_COMPANY`, `COMPANY_READ_ONLY`, `MODULE_OFF`. A user who is switched off now gets `NO_ACTIVE_COMPANY` from a function, not `NOT_ALLOWED` | The person is told the real reason |
+| 17 | The twelve migration files were edited in place on 30 December 2026 | No database had been built from them yet. From the first real database on, a migration is never edited |

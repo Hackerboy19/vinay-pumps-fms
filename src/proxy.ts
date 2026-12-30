@@ -30,6 +30,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Pages only: skip the framework's own files and anything with a file extension.
-  matcher: ["/((?!_next/|.*\\.[^/]+$).*)"],
+  // Pages only: skip the framework's own files, the /api addresses (they have
+  // no language) and anything with a file extension.
+  matcher: ["/((?!_next/|api/|.*\\.[^/]+$).*)"],
 };

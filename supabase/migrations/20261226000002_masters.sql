@@ -190,8 +190,8 @@ create table public.employees (
 );
 select app.add_stamps('public.employees');
 
-alter table public.users
-  add constraint users_employee_fk foreign key (employee_id) references public.employees(id);
+alter table public.company_members
+  add constraint company_members_employee_fk foreign key (employee_id) references public.employees(id);
 
 -- Pay rate history. The rate for a day is the row with the latest
 -- effective_from on or before that day.
@@ -287,7 +287,9 @@ begin
   if v_id is null then
     return new;
   end if;
-  execute format('select %I from public.parties where id = $1', v_flag) into v_ok using v_id;
+  -- The party must belong to the document's own company.
+  execute format('select %I from public.parties where id = $1 and company_id = $2', v_flag)
+    into v_ok using v_id, new.company_id;
   if not coalesce(v_ok, false) then
     raise exception 'WRONG_PARTY_ROLE: %.% needs a party with % set', tg_table_name, v_col, v_flag;
   end if;
