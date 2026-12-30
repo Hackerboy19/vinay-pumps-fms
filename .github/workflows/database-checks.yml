@@ -3,7 +3,10 @@ name: Database checks
 # Runs on every push and pull request: builds a fresh PostgreSQL 16 database
 # from the migrations, creates two companies, and runs the smoke test, the
 # tests that one company cannot reach another's data, and the invoice-numbering
-# concurrency test. A red run means the change must not merge.
+# concurrency test. It does so twice, for the two ways a platform hands out
+# rights on new tables, then breaks the separation on purpose, then tests the
+# script that loads the database during a Vercel build.
+# A red run means the change must not merge.
 
 on:
   push:
@@ -30,9 +33,21 @@ jobs:
       PGPASSWORD: postgres
     steps:
       - uses: actions/checkout@v4
-      - name: Fresh database, two companies, smoke test and separation tests
+      - name: Fresh database (nothing granted by default, as on Amazon Aurora), two companies, smoke and separation tests
         run: bash tests/local/run.sh
       - name: Twenty invoices in each company posted at once take consecutive numbers
         run: bash tests/local/concurrency.sh
+      - name: The same tests on a server that grants everything by default (classic Supabase)
+        run: |
+          VP_PLATFORM_GRANTS=classic bash tests/local/run.sh
+          VP_PLATFORM_GRANTS=classic bash tests/local/concurrency.sh
       - name: Eight deliberate faults in the separation of companies are each caught
         run: bash tests/local/faults.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install the exact versions in package-lock.json
+        run: npm ci
+      - name: The deploy script builds an empty database, twice is a no-op, an edited file and a foreign database are refused
+        run: bash tests/local/deploy.sh

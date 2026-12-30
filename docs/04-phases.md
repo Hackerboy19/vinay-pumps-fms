@@ -33,12 +33,19 @@ set before first-in-first-out costing and GST were added.
       `company_members`, `company_modules`, `platform_staff`; `company_id` on
       every table; links and uniqueness per company; row rules; self-check;
       `create_company`; tests with two companies (`07-companies.md`).
-- [ ] Buy and set up the Hostinger VPS, then install self-hosted Supabase on
-      it and apply the migrations (`06-hosting.md`).
+- [x] Vercel project `vinay-pumps-fms` for this repository; `main` is
+      production (30 December 2026).
+- [x] The database loads itself during a production build
+      (`scripts/migrate.mjs`), `/api/health` reports on it, and every grant is
+      written in the migrations. Tested on local PostgreSQL in both grant
+      modes (30 December 2026).
+- [ ] The owner creates the Amazon Aurora PostgreSQL database in Vercel and
+      connects it to the project (`06-hosting.md`).
+- [ ] The first production build after that loads the 66 tables on Aurora and
+      `/api/health` says `ready`. Not yet run on Aurora.
 - [ ] Create the first company, Vinay Pumps, and its Owner with
       `public.create_company`.
-- [ ] Nightly database dump copied off the server; one restore tried.
-- [ ] `supabase db reset` applies all migrations and the seed without error.
+- [ ] Backups: retention set on purpose, a copy outside AWS, one restore tried.
 - [ ] Generate TypeScript types from the database; commit them.
 - [ ] Add pgTAP. Port `tests/local/smoke.sql` to pgTAP files under `supabase/tests/`.
 - [ ] Add Playwright with one sign-in test.
@@ -55,10 +62,12 @@ set before first-in-first-out costing and GST were added.
       Left, all needing the database: sign-in, hiding menu entries by role,
       and the search, financial-year chip, alerts bell and account menu in
       the top bar.
-- [ ] Sign-in with password for all; one-time code as well for Owner and Accountant.
-- [ ] After sign-in, choose the company (skipped when the person has one). The
-      one place that creates the Supabase client sends `x-company-id` on every
-      request.
+- [ ] Sign-in with password for all; one-time code as well for Owner and
+      Accountant. Built in the app, since Aurora brings no sign-in
+      (decision 15 in `05-decisions.md`).
+- [ ] The database module in `src/lib/db/`: one transaction per request that
+      becomes `authenticated` and sets the user and the company.
+- [ ] After sign-in, choose the company (skipped when the person has one).
 - [ ] Setup screens: company profile, members and roles, settings, number series
       (with starting numbers), financial years, lock and unlock month.
 - [ ] Mock-ups for the Owner. Drawn, in `design/preview/`: Dashboard, Invoice

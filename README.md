@@ -17,7 +17,8 @@ companies share one database, and none can see another's data
 | Posting functions | 2 written and tested: post and cancel a sales invoice. The rest are specified in `docs/01-posting-rules.md`, not written |
 | Web app | The frame is built: left menu, top bar, phone menu, English and Hindi. It shows no data yet |
 | Screens | Eleven designed as a clickable preview for the owner. None built in the real app yet |
-| Server | Not bought yet. See `docs/06-hosting.md` |
+| Web app on Vercel | Project `vinay-pumps-fms`, deploying `main` |
+| Database | Amazon Aurora PostgreSQL through Vercel, chosen on 30 December 2026. Not created yet. A production build loads it by itself. See `docs/06-hosting.md` |
 
 The clickable preview runs on sample data:
 https://claude.ai/artifact/8yGwh5azpEsG3h1x4Txcor#play-Main
@@ -29,6 +30,10 @@ https://claude.ai/artifact/8yGwh5azpEsG3h1x4Txcor#play-Main
 | `CLAUDE.md` | The rules read at the start of every working session |
 | `supabase/migrations/` | The schema as SQL, in 12 files |
 | `supabase/seed.sql` | Empty: a company's starter data is written when the company is created |
+| `supabase/platform/` | What a plain PostgreSQL server (Amazon Aurora) needs before the migrations |
+| `scripts/migrate.mjs` | Loads the database during a production build on Vercel |
+| `vercel.json` | Tells Vercel to run that script before building the app |
+| `.env.example` | The settings the app reads, without values |
 | `docs/01-posting-rules.md` | How every document posts to the ledgers, including first-in-first-out stock |
 | `docs/02-gst-rules.md` | GST and non-GST bills, tax arithmetic with worked examples, registers |
 | `docs/03-acceptance-tests.md` | 60 edge cases and 24 worked scenarios with expected figures |
@@ -43,6 +48,7 @@ https://claude.ai/artifact/8yGwh5azpEsG3h1x4Txcor#play-Main
 | `src/lib/i18n/` | All wording, in English (`en.ts`) and Hindi (`hi.ts`) |
 | `src/lib/format.ts` | How money, quantities and dates print |
 | `src/lib/errors.ts` | Turns each database error code into words in both languages |
+| `src/lib/db/` | How the app reaches the database; `/api/health` reports on it |
 | `tests/local/` | Scripts that build the database from scratch and test it |
 
 ## Branches
@@ -74,13 +80,20 @@ With PostgreSQL 15 or later installed:
 PGUSER=postgres ./tests/local/run.sh
 PGUSER=postgres ./tests/local/concurrency.sh
 PGUSER=postgres ./tests/local/faults.sh
+PGUSER=postgres ./tests/local/deploy.sh
 ```
 
 The first builds a fresh database from the migrations, creates two companies
 and runs the smoke test and the separation tests. The second posts twenty
 invoices in each company at the same moment and checks that each company's
 numbers run without a gap. The third breaks the separation of companies on
-purpose, eight ways, and checks that the tests fail every time.
+purpose, eight ways, and checks that the tests fail every time. The fourth
+loads an empty database with the same script Vercel runs, and checks that the
+script refuses an edited migration and a database that is not ours.
+
+Set `VP_PLATFORM_GRANTS=classic` to run them on a server that grants every new
+table to everyone by default, as an older Supabase project does. The default,
+`none`, is what Amazon Aurora does.
 
 ## Compliance note
 

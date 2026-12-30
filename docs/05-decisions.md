@@ -10,8 +10,8 @@ What is settled, what is still open, and where this pack changed the plan.
 | Stock valuation | First-in-first-out | `stock_layers`, `stock_layer_issues`; posting rules section 7 |
 | Monthly staff and absences | Pay is cut for unpaid absent days | Posting rules section 8.1 |
 | Shifts | Set as needed for each employee and each day | `shifts`, `employees.default_shift_id`, `attendance.shift_id`, `production_batches.shift_id` |
-| Hosting | A Hostinger VPS (KVM 2, Mumbai, Ubuntu 24.04 with Docker) runs everything: self-hosted Supabase (PostgreSQL, sign-in, API) and the web app. Hostinger's Business web hosting offers only MySQL, so it is not used for the database | Phase 0; `06-hosting.md` |
-| Backups | Ours to run, since self-hosted Supabase has no managed backups: Hostinger weekly VPS backup plus a nightly database dump kept off the server, and a restore rehearsed before go-live | Phase 0 and Phase 4 |
+| Hosting | Replaced on 30 December 2026, see below. It was a Hostinger VPS running self-hosted Supabase; the server was never bought | `06-hosting.md` |
+| Backups | A copy outside the database provider and a restore rehearsed before go-live. The details wait for the database | Phase 0 and Phase 4 |
 | Language | English and Hindi, switchable per user | Web app, from the first screen |
 | Phones | Attendance and Daily Expenses must work well on a phone; the rest must be usable on one | Web app layout |
 | Bills | A bill prints and saves as PDF and can be shared on WhatsApp | Phase 1 |
@@ -29,6 +29,17 @@ What is settled, what is still open, and where this pack changed the plan.
 | A person in several companies | Allowed, with a role in each | `company_members` |
 | A company that stops paying | Becomes view-only, then closed. Its data is never deleted for non-payment | `companies.status` |
 | Starter data | Written when a company is created; `seed.sql` is empty | `public.create_company` |
+
+## Settled on 30 December 2026: where it runs
+
+| Decision | Answer | Where it lives |
+| --- | --- | --- |
+| Web app | Vercel, project `vinay-pumps-fms`, production from `main` | `06-hosting.md` |
+| Database | Amazon Aurora PostgreSQL, created through Vercel. The owner chose AWS after Vercel refused a third free Supabase database | `06-hosting.md` |
+| Sign-in and API | Supabase's are not used. The app talks to the database from the server and has its own sign-in, still to be built | `06-hosting.md`, "What choosing AWS changes" |
+| Loading the database | A production build on Vercel does it; nobody does it by hand | `scripts/migrate.mjs` |
+| Rights on tables | Every grant is written in the migrations; nothing depends on what a server grants by default | Migration `…000009`, section 3 |
+| Another app's database | Never shared. The deploy script refuses a database that holds tables it did not create | `scripts/migrate.mjs` |
 
 ## Open, with the default the build follows
 
@@ -49,7 +60,9 @@ Each default is a setting or a seed value, so changing it later needs no code ch
 | 11 | State of registration | Rajasthan (08) | `companies.state_code` |
 | 12 | Is the company a registered micro or small enterprise | Not printed on bills | `companies.udyam_no` |
 | 13 | Internet reliability at the factory | Drafts offline, posting online | Phase 4 |
-| 14 | Where the database runs, now that it serves many companies: our own server, or a managed Supabase project in India | Unchanged until decided: the Hostinger VPS plan | `06-hosting.md`. To settle before the first company goes live; it does not hold up development |
+| 14 | Where the database runs | Settled above: Amazon Aurora PostgreSQL through Vercel | `06-hosting.md` |
+| 15 | How sign-in is built without Supabase: the library, and how one-time codes are sent | Not chosen | Before the sign-in screen |
+| 16 | A paid Vercel plan. The Hobby plan is for personal, non-commercial use | Hobby, while nothing is sold | Before a paying client uses it |
 
 For the accountant to confirm before go-live: the GST rate and HSN code of each
 item; which sales, if any, may go on a non-GST bill; how non-GST bills already

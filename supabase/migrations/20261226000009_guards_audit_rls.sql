@@ -320,6 +320,17 @@ create trigger trg_audit after update on public.cash_ledger
 -- ---------------------------------------------------------------------------
 -- 3. Row-level security
 -- ---------------------------------------------------------------------------
+-- Rights first, then rules. What a new table is granted by default differs
+-- from one platform to the next (a Supabase project may grant everything to
+-- anon and authenticated, or nothing; a plain PostgreSQL server grants
+-- nothing). So start from nothing and say exactly what each role gets: a
+-- signed-in person may read and write rows, subject to the rules below, and
+-- nothing else (no TRUNCATE, which row rules do not cover).
+revoke all on all tables in schema public from anon, authenticated, service_role;
+revoke all on all sequences in schema public from anon, authenticated, service_role;
+grant select, insert, update, delete on all tables in schema public to authenticated, service_role;
+grant usage, select on all sequences in schema public to authenticated, service_role;
+
 -- Every rule first requires the row's company to be the request's company.
 -- The (select ...) wrapper makes the database work that out once per query.
 -- read_module  'all'  = every active member of the company may read
@@ -535,8 +546,11 @@ revoke all on public.platform_staff from authenticated;
 revoke all on all tables in schema public from anon;
 
 -- The helper schema is usable by signed-in users (policies call app.can).
+-- Granted by name of role, not left to the "everyone" default, which a
+-- hardened server takes away.
 grant usage on schema app to authenticated, service_role;
 grant execute on all functions in schema app to authenticated, service_role;
+revoke execute on all functions in schema app from anon;
 
 -- ---------------------------------------------------------------------------
 -- 4. Self-check
@@ -615,6 +629,31 @@ begin
                            and a.attname = 'id'));
   if missing is not null then
     raise exception 'SELF_CHECK: these uniqueness rules are not per company: %', missing;
+  end if;
+
+  -- A visitor who is not signed in holds no right on any table or view and
+  -- can run no function of the API.
+  select string_agg(distinct g.table_name, ', ') into missing
+  from information_schema.role_table_grants g
+  where g.table_schema = 'public' and g.grantee = 'anon';
+  if missing is not null then
+    raise exception 'SELF_CHECK: anon holds rights on: %', missing;
+  end if;
+  select string_agg(p.proname, ', ') into missing
+  from pg_proc p
+  join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute');
+  if missing is not null then
+    raise exception 'SELF_CHECK: anon can run: %', missing;
+  end if;
+
+  -- A signed-in person can never empty a table: row rules do not cover TRUNCATE.
+  select string_agg(distinct g.table_name, ', ') into missing
+  from information_schema.role_table_grants g
+  where g.table_schema = 'public' and g.grantee = 'authenticated'
+    and g.privilege_type in ('TRUNCATE', 'REFERENCES', 'TRIGGER');
+  if missing is not null then
+    raise exception 'SELF_CHECK: authenticated holds TRUNCATE, REFERENCES or TRIGGER on: %', missing;
   end if;
 
   -- Every row rule on a company table tests the company.

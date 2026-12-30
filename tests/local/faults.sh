@@ -17,7 +17,7 @@ PSQL="psql -X -q -v ON_ERROR_STOP=1"
 
 rebuild() {
   $PSQL -d postgres -c "drop database if exists ${DB}" -c "create database ${DB}" || return 1
-  $PSQL -d "$DB" -f "$ROOT/tests/local/00_auth_stub.sql" || return 1
+  $PSQL -d "$DB" -v platform_grants="${VP_PLATFORM_GRANTS:-none}" -f "$ROOT/tests/local/00_auth_stub.sql" || return 1
   for f in "$ROOT"/supabase/migrations/*.sql; do
     $PSQL -d "$DB" -o /dev/null -f "$f" || return 1
   done

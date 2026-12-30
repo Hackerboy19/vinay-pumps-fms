@@ -371,6 +371,20 @@ where coalesce(pl.balance, 0)
       <> coalesce(inv.outstanding, 0) - coalesce(rc.unallocated, 0)
          - coalesce(bill.outstanding, 0) + coalesce(pay.unallocated, 0);
 
--- Migration 0009 took every right on the tables away from visitors who are not
--- signed in. The views were made after it, so say it for them too.
-revoke all on all tables in schema public from anon;
+-- Rights on the views, said in full for the same reason as in migration 0009:
+-- a signed-in person may read them (the row rules of the tables beneath still
+-- apply, because every view runs with the caller's rights); a visitor who is
+-- not signed in gets nothing.
+do $$
+declare
+  r record;
+begin
+  for r in
+    select c.oid::regclass as v
+    from pg_class c join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and c.relkind = 'v'
+  loop
+    execute format('revoke all on %s from anon, authenticated, service_role', r.v);
+    execute format('grant select on %s to authenticated, service_role', r.v);
+  end loop;
+end $$;

@@ -43,6 +43,16 @@ begin
   from pg_proc p join pg_namespace ns on ns.oid = p.pronamespace
   where ns.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute');
   assert n = 0, format('anon can run %s functions', n);
+  -- a signed-in user may read and write rows but never empty a table, and the
+  -- trusted role holds the same four rights and no more
+  select count(*) into n from information_schema.role_table_grants
+  where table_schema = 'public' and grantee in ('authenticated', 'service_role')
+    and privilege_type not in ('SELECT', 'INSERT', 'UPDATE', 'DELETE');
+  assert n = 0, format('%s rights beyond select, insert, update and delete', n);
+  assert has_table_privilege('authenticated', 'public.sales_invoices', 'select');
+  assert has_table_privilege('authenticated', 'public.v_party_balances', 'select');
+  assert not has_table_privilege('authenticated', 'public.v_party_balances', 'insert');
+  assert not has_table_privilege('authenticated', 'public.party_ledger', 'insert');
   -- a signed-in user cannot run the set-up helper or see the platform team
   assert not has_function_privilege('authenticated', 'app.seed_company(uuid, date)', 'execute');
   assert not has_table_privilege('authenticated', 'public.platform_staff', 'select');
@@ -236,6 +246,12 @@ begin
 end $$;
 
 select pg_temp.act_as('00000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-00000000000a');
+
+-- The helpers above are also called while acting as a signed-in user. On a
+-- server where nobody may run a new function until told so, say so.
+grant execute on function pg_temp.must_fail(text, text) to authenticated;
+grant execute on function pg_temp.act_as(uuid, uuid) to authenticated;
+grant execute on function pg_temp.make_gstin(text) to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- 4. Post a GST bill inside the state: CGST + SGST, rounding, numbering

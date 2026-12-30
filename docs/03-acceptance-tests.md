@@ -9,7 +9,9 @@ or `tests/local/concurrency.sh`.
 
 ## How to write them
 
-- Database tests use pgTAP, one file per section, under `supabase/tests/`.
+- Database tests are SQL scripts under `tests/local/`, run by `run.sh` on plain
+  PostgreSQL. They run twice in CI: on a server that grants nothing by default
+  (Amazon Aurora) and on one that grants everything (classic Supabase).
 - Each test runs in a transaction that is rolled back.
 - Tests use fixed dates in December 2026. Freeze the clock by replacing
   `app.today()` inside the test transaction, for example to return `2026-12-31`.

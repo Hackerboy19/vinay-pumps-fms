@@ -21,27 +21,32 @@ Read this file first in every session. Then read the document for the task in ha
 | `docs/03-acceptance-tests.md` | 60 edge cases and 24 worked scenarios with expected figures |
 | `docs/04-phases.md` | The task list, phase by phase. Work top to bottom |
 | `docs/05-decisions.md` | Settled and open decisions; where the pack overrides the plan |
-| `docs/06-hosting.md` | Where it runs: one Hostinger VPS with self-hosted Supabase; backups |
+| `docs/06-hosting.md` | Where it runs: the web app on Vercel, the database on Amazon Aurora PostgreSQL; how the database is reached and loaded |
 | `docs/07-companies.md` | Many companies in one database: how they are kept apart, and the rules for new tables, functions and views |
 | `docs/schema-reference.md` | Every table and column, generated from the database |
 | `design/preview/` | The eleven screens of the clickable preview shown to the owner, as reference for layout, colours and wording |
-| `supabase/migrations/` | The schema. The source of truth |
+| `supabase/migrations/` | The schema. The source of truth. The folder keeps its name; the database is plain PostgreSQL |
+| `supabase/platform/plain_postgres.sql` | What a plain PostgreSQL server needs before the migrations: three roles and the `auth` schema |
+| `scripts/migrate.mjs` | Loads the database during a production build on Vercel |
+| `src/lib/db/` | The one place that knows how to reach the database |
 | `supabase/seed.sql` | Empty. A company's starter data is written by `public.create_company` (migration `…000012`) |
-| `tests/local/` | Runs the migrations on plain PostgreSQL with two companies: smoke test, separation tests, concurrency test, fault test |
+| `tests/local/` | Runs the migrations on plain PostgreSQL with two companies: smoke test, separation tests, concurrency test, fault test, deploy test |
 
 When a document and the SQL disagree, the SQL is right and the document needs fixing.
 
 ## Stack
 
-- PostgreSQL on Supabase: database, auth, storage, row-level security.
-  Production is self-hosted Supabase on a Hostinger VPS (`docs/06-hosting.md`),
-  not Supabase's cloud. Use nothing that only the cloud platform offers.
+- PostgreSQL with row-level security. Production is Amazon Aurora PostgreSQL,
+  connected to the Vercel project (`docs/06-hosting.md`). The same files also
+  load on Supabase. Use nothing that only one of them offers: no Supabase API
+  or sign-in in the app, no AWS-only SQL in a migration.
 - Business logic in PostgreSQL functions. The web app never computes a figure
   that is stored.
-- Next.js with the App Router and TypeScript.
-- pgTAP for database tests (`supabase test db`), Playwright for screens.
+- Next.js with the App Router and TypeScript, on Vercel. The app talks to the
+  database from the server only, with the `pg` driver.
+- Database tests are SQL scripts in `tests/local/`, Playwright for screens.
 
-Supabase and Next.js change often. Check their current documentation before
+Vercel, AWS and Next.js change often. Check their current documentation before
 using an API from memory, and prefer the versions the project already pins.
 This is Next.js 16 with Cache Components on: `proxy.ts` replaces
 `middleware.ts`, `params` and `cookies()` are promises, and several route
@@ -51,12 +56,6 @@ read the relevant one first.
 ## Commands
 
 ```bash
-supabase start                 # local stack
-supabase db reset              # rebuild the local database from migrations and seed
-supabase test db               # pgTAP tests in supabase/tests
-supabase gen types typescript --local > src/lib/database.types.ts
-supabase migration new <name>  # a new migration file
-
 npm run dev                    # the web app on http://localhost:3000
 npm run lint                   # ESLint
 npm run typecheck              # route types, then tsc
@@ -66,6 +65,8 @@ npm run build                  # production build
 ./tests/local/run.sh           # same schema on plain PostgreSQL, two companies, smoke and separation tests
 ./tests/local/concurrency.sh   # twenty postings at once in each company
 ./tests/local/faults.sh        # breaks the separation on purpose; the tests must fail each time
+./tests/local/deploy.sh        # the script that loads the database on Vercel, against a local server
+MIGRATE=1 npm run db:migrate   # load the database named in DATABASE_URL (Vercel does this itself for production)
 psql -X -q -At -d vp_test -f tools/schema_reference.sql > docs/schema-reference.md
 ```
 
@@ -118,10 +119,9 @@ Rules that keep companies apart (`docs/07-companies.md`):
 
 1. Take the next unchecked task in `docs/04-phases.md`. Do not skip ahead.
 2. Read its rules in `docs/01-posting-rules.md` or `docs/02-gst-rules.md`.
-3. Write the pgTAP tests first, from `docs/03-acceptance-tests.md`, using its
+3. Write the tests first, from `docs/03-acceptance-tests.md`, using its
    exact figures.
-4. Write the function in a new migration. Run `supabase db reset` and
-   `supabase test db`.
+4. Write the function in a new migration. Run `./tests/local/run.sh`.
 5. Build the screen against the function.
 6. Regenerate types and `docs/schema-reference.md` if the schema changed.
 7. Tick the task. Commit with the task's name.
@@ -148,17 +148,23 @@ and do not change an expected figure to make a test pass.
   `app.require(module, action)`, and are granted to `authenticated` only.
   Revoke from `public` and `anon` by name: a new function is open to everyone
   until told otherwise.
+- State every grant. A new table gets
+  `grant select, insert, update, delete … to authenticated, service_role` in its
+  own migration, and a view `grant select`. What a server grants by default
+  differs, so nothing may depend on it; `tests/local/run.sh` runs both ways.
 - Errors: `raise exception 'CODE: detail'`. Codes are capitals with
   underscores and never change once used.
 - Lists of allowed values are `check` constraints on `text`, not enum types.
 
 **Web app**
 
-- Server components and server actions by default. Call posting functions
-  through `supabase.rpc`.
-- Every request to the database carries the header `x-company-id`: the company
-  the person chose. One place creates the Supabase client and sets it. No
-  header means no rows, by design.
+- Server components and server actions by default. The browser never talks
+  to the database.
+- Every request to the database is one transaction that first becomes the
+  `authenticated` role and sets two settings: the signed-in user
+  (`request.jwt.claims`) and the company the person chose (`request.headers`,
+  key `x-company-id`). One module in `src/lib/db/` does this, and everything
+  else goes through it. No company means no rows, by design.
 - The client creates the row id (UUID) before the first save, so a retry cannot
   make a second row.
 - Updates to a draft filter on `id` and `version`. Zero rows changed means

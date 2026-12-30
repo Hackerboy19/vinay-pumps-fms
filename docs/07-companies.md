@@ -28,11 +28,15 @@ allows nothing. A company's data is never deleted for non-payment.
 
 ## 2. How a request names its company
 
-Every request from the web app carries the header `x-company-id`. The database
-reads it in `app.current_company_id()`, which returns the company **only if**
-the signed-in user is an active member of it, the user is active, and the
-company is not closed. Otherwise it returns null, and then every row rule and
-every permission check fails closed: no rows, no writes.
+Every request names its company in the transaction setting `request.headers`,
+under the key `x-company-id`. The web app's database module sets it at the
+start of each transaction, together with the signed-in user. (Supabase's API
+would set the same setting from an HTTP header of that name, which is where
+the name comes from.) The database reads it in `app.current_company_id()`,
+which returns the company **only if** the signed-in user is an active member
+of it, the user is active, and the company is not closed. Otherwise it returns
+null, and then every row rule and every permission check fails closed: no
+rows, no writes.
 
 So the header is a choice among the companies a person already belongs to. It
 is never proof of anything: naming another company, no company, or a value that
@@ -41,10 +45,9 @@ is not an id gives nothing.
 The company chooser reads `companies` and `company_members` without a header:
 their own row rules show a person the companies they belong to.
 
-The header reaches the database only through the data API (PostgREST). Supabase
-Storage and Realtime do not pass request headers to row rules. Rules for files
-therefore test the path instead: a file's path starts with its company id, and
-the rule checks that id against `app.my_company_ids()`.
+Stored files are not rows, so no row rule guards them. A file's path starts
+with its company id, and the code that serves a file checks that id against
+`app.my_company_ids()` first.
 
 ## 3. Four layers, each enough to stop a leak by itself
 
@@ -110,10 +113,12 @@ read `platform_staff`.
 
 **The web app**
 
-- Send `x-company-id` on every request, taken from the company the person chose.
+- Every request goes through the one database module, which sets the user and
+  the company the person chose. No other code opens a connection.
 - Never send a company id as a parameter or in a row to say which company to
   act in. `company_id` is filled by the database.
-- The `app` schema is never exposed through the API. Only `public` is.
+- The browser never reaches the database. If an API is ever put in front of
+  it, it exposes `public` only, never the `app` schema.
 
 ## 6. Creating a company
 
@@ -169,7 +174,8 @@ Purely additive; nothing built now has to change for them.
 
 | Design document | As built | Why |
 | --- | --- | --- |
-| The active company is a claim in the sign-in token | It is a request header, checked against membership on every request | No token hook to run, switching company needs no new token, two tabs can hold two companies, and a stale token cannot outlive a removed membership. The cost: file rules test the path instead (section 2) |
+| The active company is a claim in the sign-in token | It is a setting of each request, checked against membership every time | Switching company needs no new sign-in token, two tabs can hold two companies, and a stale token cannot outlive a removed membership |
+| The database, sign-in and API are Supabase's | The database is Amazon Aurora PostgreSQL; the app has its own sign-in and talks to the database directly from the server | The owner's choice on 30 December 2026 (`06-hosting.md`). The rules in the database are the same on both |
 | Rewrite each of the eleven files by hand | Helpers add the company to each table; one pass in migration 0009 converts every link and uniqueness rule and then checks all of them | The same schema, and nothing can be missed: the pass and the self-check read the catalogue, not a list |
 | Eleven foundation tables in step 1 | Four: `companies`, `company_members`, `company_modules`, `platform_staff` | The other seven serve the console, which is step 3 |
 
