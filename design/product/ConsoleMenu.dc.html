@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seller console menu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<nav aria-label="Seller console menu" style="box-sizing: border-box; width: 100%; padding: 18px 12px 20px; background: #121C2A; display: flex; flex-direction: column; gap: 2px; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.4; color: #D5DCE5">
+<div style="display: flex; align-items: center; gap: 10px; padding: 2px 8px 6px">
+<div aria-hidden="true" style="flex: none; width: 34px; height: 34px; border-radius: 8px; background: #1D4E89; color: #FFFFFF; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 600; font-size: 13px; display: flex; align-items: center; justify-content: center">FM</div>
+<div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
+<span style="font-weight: 600; font-size: 15px; color: #FFFFFF">Seller console</span>
+<span style="font-size: 12px; color: #9AA7B2">Factory Management System</span>
+</div>
+</div>
+<div style="margin: 4px 8px 10px; align-self: flex-start; padding: 3px 9px; border-radius: 12px; background: #2A3646; color: #D5DCE5; font-size: 11px; font-weight: 600; letter-spacing: 0.04em">Seller staff only</div>
+<a href="Console.dc.html" aria-current="{{ a.companies.cur }}" style="display: flex; align-items: center; gap: 10px; min-height: 40px; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; text-decoration: none; background: {{ a.companies.bg }}; color: {{ a.companies.fg }}; font-weight: {{ a.companies.w }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 14V4.5l5-2.5v12M7.5 14V6.5l6 2V14M1.5 14h13"></path><path d="M4.5 6.5v.1M4.5 9v.1M4.5 11.5v.1M10.5 10v.1M10.5 12v.1"></path></svg><span>Companies</span></a>
+<a href="NewCompany.dc.html" aria-current="{{ a.new.cur }}" style="display: flex; align-items: center; gap: 10px; min-height: 40px; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; text-decoration: none; background: {{ a.new.bg }}; color: {{ a.new.fg }}; font-weight: {{ a.new.w }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"></circle><path d="M8 5v6M5 8h6"></path></svg><span>New company</span></a>
+<div style="margin-top: 14px; padding: 12px 10px 0; border-top: 1px solid #243044; display: flex; flex-direction: column; gap: 2px">
+<a href="ChooseCompany.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 40px; box-sizing: border-box; padding: 8px 0; text-decoration: none; color: #D5DCE5; font-weight: 500"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3L4.5 8l5 5"></path></svg><span>Back to my companies</span></a>
+</div>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["companies","new"],"default":"companies"},"$preview":{"width":232,"height":300}}'>
+class Component extends DCLogic {
+renderVals() {
+const active = this.props.active ?? 'companies';
+const a = {};
+['companies', 'new'].forEach((k) => {
+const on = k === active;
+a[k] = { bg: on ? '#1D4E89' : 'transparent', fg: on ? '#FFFFFF' : '#D5DCE5', w: on ? 600 : 500, cur: on ? 'page' : undefined };
+});
+return { a: a };
+}
+}
+</script>
+</body>
+</html>

@@ -110,11 +110,39 @@ To settle when the database exists, and before any real figures are entered:
 
 A backup that has never been restored is not counted as a backup.
 
+## An AWS Amplify app also exists (seen 31 December 2026)
+
+The owner created an AWS Amplify app for this repository on 30 December 2026.
+What it is, read from AWS on 31 December 2026:
+
+| | |
+| --- | --- |
+| App | `vinay-pumps-fms`, region `ap-south-1` (Mumbai) |
+| Source | This repository. `main` deploys to `production` on every push; every other branch deploys to `preview` on a push or a pull request |
+| Web build | `npm ci`, then `npx @aws-amplifygen3/adapter-nextjs` |
+| Backend | Managed PostgreSQL with sign-in and an API at `https://vinay-pumps-fms.backend.amplify.app`. Status ready |
+| Database files | Amplify reads SQL from a `migrations/` folder at the top of the repository. There is none, so it has loaded nothing |
+| Deployments | One, of `main` at `12a9003`, succeeded |
+
+So every push now builds the web app twice, on Vercel and on Amplify. Neither
+has the 66 tables. Using the Amplify backend as the database needs three
+things first, none of them done:
+
+1. User ids there are `text` in `auth."user"`; ours are `uuid` in `auth.users`.
+2. The files must be in `migrations/`, which Amplify applies itself;
+   `scripts/migrate.mjs` does not run in an Amplify build.
+3. A test that the `x-company-id` request header reaches SQL through
+   Amplify's API. The separation of companies depends on it.
+
+Which of the two hosts and which database to keep is the owner's decision and
+is not made yet.
+
 ## Still open
 
 | Question | Needed by |
 | --- | --- |
-| Creating the Aurora PostgreSQL database and connecting it to the project (the owner, in Vercel) | Now |
+| Aurora through Vercel, or the Amplify backend that already exists: which one is the database (the owner) | Now |
+| Vercel, Amplify or both for the web app: today every push builds on both | Now |
 | Whether the database user Vercel provides may create roles and schemas, which the first load needs | The first production build after the database is connected |
 | How sign-in is built on AWS: the library, and how one-time codes are sent | Sign-in screen |
 | A paid Vercel plan | Before a paying client uses it |

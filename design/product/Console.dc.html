@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seller console: companies</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#1D4E89}a:hover{color:#153A66}
+nav a:not([aria-current]):hover{background:rgba(255,255,255,.08) !important}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{padding:9px 10px;border-bottom:1px solid #E2E7EE;text-align:left;font-weight:400;vertical-align:middle}
+.t thead th{font-size:12px;font-weight:600;color:#475467;background:#F3F5F8;border-bottom:0}
+.t thead th:first-child{border-radius:8px 0 0 8px}.t thead th:last-child{border-radius:0 8px 8px 0}
+.t tbody tr:hover th,.t tbody tr:hover td{background:#FAFBFD}
+.t tfoot th,.t tfoot td{border-bottom:0;border-top:1px solid #17212B;font-weight:600}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F4F6F9; color: #17212B; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums">
+
+<div style="flex: 1 0 232px; box-sizing: border-box; background: #121C2A; display: flex; flex-direction: column">
+<dc-import name="ConsoleMenu" active="companies" hint-size="232px,300px"></dc-import>
+</div>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 0 28px 32px; display: flex; flex-direction: column; gap: 20px">
+<header style="margin: 0 -28px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 10px 28px; background: #FFFFFF; border-bottom: 1px solid #E2E7EE">
+<div style="flex: 1 1 200px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: #56616C; white-space: nowrap"><span>Seller console</span><span aria-hidden="true">/</span><span style="color: #17212B; font-weight: 600">Companies</span></div>
+<span style="padding: 4px 10px; border-radius: 12px; background: #FDF0D5; color: #8A5A00; font-size: 12px; font-weight: 600; white-space: nowrap">Demo data</span>
+<div style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px 0 6px; border: 1px solid #D5DBE3; border-radius: 20px"><span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 14px; background: #1D4E89; color: #FFFFFF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">ST</span><span style="font-weight: 500">Seller staff</span></div>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; letter-spacing: -0.01em; font-weight: 600; font-size: 26px">Companies</h1>
+<span style="font-size: 13px; color: #56616C">Every company on the system. A company's bills, stock and ledgers open only for its own members, not from here.</span>
+</div>
+<button type="button" onClick="{{ t.excel }}" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit">Excel</button>
+<a href="NewCompany.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 8px; background: #1D4E89; color: #FFFFFF; font-weight: 600; text-decoration: none; display: flex; align-items: center">New company</a>
+</div>
+
+<section aria-label="Company counts" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 14px">
+<div style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 6px"><div style="font-size: 12px; font-weight: 600; color: #56616C">Companies</div><div style="letter-spacing: -0.01em; font-weight: 600; font-size: 22px">{{ n.all }}</div></div>
+<div style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 6px"><div style="font-size: 12px; font-weight: 600; color: #56616C">Active</div><div style="letter-spacing: -0.01em; font-weight: 600; font-size: 22px; color: #1F6B3A">{{ n.active }}</div></div>
+<div style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 6px"><div style="font-size: 12px; font-weight: 600; color: #56616C">On trial</div><div style="letter-spacing: -0.01em; font-weight: 600; font-size: 22px; color: #1D4E89">{{ n.trial }}</div></div>
+<div style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 6px"><div style="font-size: 12px; font-weight: 600; color: #56616C">Payment due or read only</div><div style="letter-spacing: -0.01em; font-weight: 600; font-size: 22px; color: #8A5A00">{{ n.watch }}</div></div>
+</section>
+
+<section aria-label="Companies" style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 14px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<input type="search" aria-label="Search companies" value="{{ q }}" onChange="{{ onQ }}" placeholder="Search by name or state" style="flex: 1 1 220px; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit">
+<div role="group" aria-label="Filter by status" style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ filters }}" as="f" hint-placeholder-count="6">
+<button type="button" aria-pressed="{{ f.on }}" onClick="{{ f.pick }}" style="height: 44px; padding: 0 14px; border: 1px solid {{ f.bd }}; border-radius: 22px; background: {{ f.bg }}; color: {{ f.fg }}; font: inherit; font-weight: 500">{{ f.label }}</button>
+</sc-for>
+</div>
+</div>
+
+<sc-if value="{{ managing }}" hint-placeholder-val="{{ false }}">
+<div style="border: 1px solid #1D4E89; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="font-weight: 600; font-size: 15px">Change status: {{ m.name }}</div>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px; flex: 0 1 240px"><label for="cs-status" style="font-size: 12px; font-weight: 600; color: #56616C">New status</label><select id="cs-status" value="{{ m.next }}" onChange="{{ m.setNext }}" style="height: 44px; padding: 0 10px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit"><option value="trial">Trial</option><option value="active">Active</option><option value="past_due">Payment due</option><option value="read_only">Read only</option><option value="closed">Closed</option></select></div>
+<button type="button" onClick="{{ m.apply }}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #1D4E89; color: #FFFFFF; font: inherit; font-weight: 600">Apply</button>
+<button type="button" onClick="{{ m.close }}" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit">Cancel</button>
+</div>
+<div style="font-size: 13px; color: #344054">{{ m.effect }}</div>
+</div>
+</sc-if>
+
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 860px">
+<thead><tr><th scope="col" style="width: 30%">Company</th><th scope="col" style="width: 16%">Status</th><th scope="col" style="width: 12%; text-align: right">Modules on</th><th scope="col" style="width: 10%; text-align: right">Members</th><th scope="col" style="width: 11%">Created</th><th scope="col" style="width: 11%">Last used</th><th scope="col" style="width: 10%; text-align: right">Action</th></tr></thead>
+<tbody>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+<tr>
+<th scope="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">{{ r.name }}</span><span style="font-size: 12px; color: #56616C">{{ r.where }}</span></div></th>
+<td><span style="display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; white-space: nowrap; background: {{ r.bg }}; color: {{ r.fg }}">{{ r.status }}</span></td>
+<td style="text-align: right">{{ r.mods }} of 17</td>
+<td style="text-align: right">{{ r.members }}</td>
+<td>{{ r.created }}</td>
+<td style="color: #56616C">{{ r.used }}</td>
+<td style="text-align: right"><button type="button" onClick="{{ r.manage }}" style="height: 44px; padding: 0 12px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit">Status</button></td>
+</tr>
+</sc-for>
+</tbody>
+<tfoot>
+<tr><th scope="row">{{ shown }}</th><td><br></td><td><br></td><td style="text-align: right">{{ members }}</td><td><br></td><td><br></td><td><br></td></tr>
+</tfoot>
+</table>
+</div>
+<div style="font-size: 13px; color: #56616C">A company is never deleted. Closing it stops every sign-in and keeps its records. Each change of status is written to the audit log with the staff member's name.</div>
+</section>
+
+<sc-if value="{{ hasTip }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: sticky; bottom: 16px; align-self: center; box-sizing: border-box; max-width: 100%; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 16px; border-radius: 8px; background: #17212B; color: #FFFFFF">
+<span>{{ tip }}</span>
+<button type="button" onClick="{{ closeTip }}" style="height: 44px; padding: 0 14px; border: 1px solid #7E8B97; border-radius: 8px; background: #17212B; color: #FFFFFF; font: inherit; font-weight: 600">OK</button>
+</div>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":940}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const changed = s.changed || {};
+const filter = s.filter || 'all';
+const q = (s.q || '').trim().toLowerCase();
+const base = [
+{ k: 'c1', name: 'Vinay Pumps India Pvt. Ltd.', where: 'Rajasthan · GST registered', st: 'active', mods: 17, members: 9, created: '26-12-2026', used: 'Today' },
+{ k: 'c2', name: 'Sample Valves Works', where: 'Gujarat · GST registered', st: 'active', mods: 14, members: 6, created: '02-11-2026', used: 'Today' },
+{ k: 'c3', name: 'Sample Agro Tools', where: 'Punjab · GST registered', st: 'active', mods: 12, members: 4, created: '18-10-2026', used: 'Yesterday' },
+{ k: 'c4', name: 'Demo Castings Pvt. Ltd.', where: 'Gujarat · GST registered', st: 'trial', mods: 17, members: 3, created: '10-12-2026', used: '3 days ago' },
+{ k: 'c5', name: 'Sample Bearings Co.', where: 'Maharashtra · GST registered', st: 'past_due', mods: 17, members: 7, created: '05-08-2026', used: 'Today' },
+{ k: 'c6', name: 'Demo Motors and Fans', where: 'Maharashtra · Not GST registered', st: 'read_only', mods: 9, members: 2, created: '14-06-2026', used: '41 days ago' }
+];
+const looks = {
+trial: { status: 'Trial', bg: '#DCE8F7', fg: '#1D4E89' },
+active: { status: 'Active', bg: '#DDF0E3', fg: '#1F6B3A' },
+past_due: { status: 'Payment due', bg: '#FDF0D5', fg: '#8A5A00' },
+read_only: { status: 'Read only', bg: '#E4E7EC', fg: '#344054' },
+closed: { status: 'Closed', bg: '#F9DEDB', fg: '#8C2118' }
+};
+const effects = {
+trial: 'Trial: everything works. Use it for a company that is still trying the system.',
+active: 'Active: everything works.',
+past_due: 'Payment due: everything works, and the Owner sees a reminder.',
+read_only: 'Read only: every Add, Post and Cancel stops at once in this company. Lists, reports and exports stay open.',
+closed: 'Closed: nobody can sign in to this company. Its records are kept and it can be opened again.'
+};
+const n = { all: 0, active: 0, trial: 0, watch: 0 };
+const all = base.map((c) => Object.assign({}, c, { st: changed[c.k] || c.st }));
+all.forEach((c) => {
+n.all += 1;
+if (c.st === 'active') n.active += 1;
+if (c.st === 'trial') n.trial += 1;
+if (c.st === 'past_due' || c.st === 'read_only') n.watch += 1;
+});
+const m = s.manage || null;
+const list = all.filter((c) => (filter === 'all' || c.st === filter) && (!q || (c.name + ' ' + c.where).toLowerCase().indexOf(q) >= 0));
+let members = 0;
+const rows = list.map((c) => {
+members += c.members;
+const look = looks[c.st];
+return { name: c.name, where: c.where, status: look.status, bg: look.bg, fg: look.fg, mods: c.mods, members: c.members, created: c.created, used: c.used, manage: () => this.setState({ manage: { k: c.k, name: c.name, next: c.st }, tip: '' }) };
+});
+const fdefs = [['all', 'All'], ['active', 'Active'], ['trial', 'Trial'], ['past_due', 'Payment due'], ['read_only', 'Read only'], ['closed', 'Closed']];
+const filters = fdefs.map((f) => {
+const on = filter === f[0];
+return { label: f[1], on: on, bg: on ? '#17212B' : '#FFFFFF', fg: on ? '#FFFFFF' : '#17212B', bd: on ? '#17212B' : '#C9CFCB', pick: () => this.setState({ filter: f[0] }) };
+});
+const tips = { excel: 'Excel: the list as shown, with the same filter and a totals row. Not active in this design.' };
+const t = {};
+Object.keys(tips).forEach((k) => { t[k] = () => this.setState({ tip: tips[k] }); });
+return {
+t: t,
+tip: s.tip || '',
+hasTip: !!s.tip,
+closeTip: () => this.setState({ tip: '' }),
+n: n,
+q: s.q || '',
+onQ: (e) => this.setState({ q: e.target.value }),
+filters: filters,
+rows: rows,
+shown: rows.length === 1 ? '1 company shown' : rows.length + ' companies shown',
+members: members,
+managing: !!m,
+m: m ? {
+name: m.name,
+next: m.next,
+effect: effects[m.next],
+setNext: (e) => this.setState({ manage: Object.assign({}, m, { next: e.target.value }) }),
+apply: () => { const next = Object.assign({}, changed); next[m.k] = m.next; this.setState({ changed: next, manage: null }); },
+close: () => this.setState({ manage: null })
+} : { name: '', next: 'active', effect: '', setNext: () => {}, apply: () => {}, close: () => {} }
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Payroll run</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0E6B6B}a:hover{color:#0A4F4F}
+nav a:not([aria-current]):hover{background:rgba(255,255,255,.08) !important}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{padding:9px 10px;border-bottom:1px solid #E2E7EE;text-align:left;font-weight:400;vertical-align:top}
+.t thead th{font-size:12px;font-weight:600;color:#475467;background:#F3F5F8;border-bottom:0}
+.t thead th:first-child{border-radius:8px 0 0 8px}.t thead th:last-child{border-radius:0 8px 8px 0}
+.t tbody tr:hover th,.t tbody tr:hover td{background:#FAFBFD}
+.t tfoot th,.t tfoot td{border-bottom:0;border-top:1px solid #17212B;font-weight:600}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F4F6F9; color: #17212B; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums">
+
+<div style="flex: 1 0 232px; box-sizing: border-box; background: #121C2A; display: flex; flex-direction: column">
+<dc-import name="Sidebar" active="attendance" hint-size="232px,640px"></dc-import>
+</div>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 20px">
+<div style="margin: -24px -28px 0">
+<dc-import name="Topbar" page="People" hint-size="100%,61px"></dc-import>
+</div>
+
+<div aria-label="People sections" style="display: flex; flex-wrap: wrap; gap: 4px 20px; border-bottom: 1px solid #D5DBE3">
+<a href="Attendance.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; padding: 0 2px; border-bottom: 2px solid transparent; color: #56616C; font-weight: 500; text-decoration: none">Attendance</a>
+<a href="Payroll.dc.html" aria-current="page" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; padding: 0 2px; border-bottom: 2px solid #0E6B6B; color: #0E6B6B; font-weight: 600; text-decoration: none">Payroll run</a>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<h1 style="margin: 0; letter-spacing: -0.01em; font-weight: 600; font-size: 26px">Payroll run</h1>
+<div style="flex: 1 1 280px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+<button type="button" aria-label="Previous month" onClick="{{ t.month }}" style="width: 44px; height: 44px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"></path></svg></button>
+<div style="padding: 0 8px; font-weight: 600">December 2026</div>
+<button type="button" aria-label="Next month" onClick="{{ t.month }}" style="width: 44px; height: 44px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"></path></svg></button>
+<span style="margin-left: 6px; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; background: {{ chipBg }}; color: {{ chipFg }}">{{ chip }}</span>
+</div>
+<button type="button" onClick="{{ t.excel }}" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit">Excel</button>
+<sc-if value="{{ isDraft }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ t.recalc }}" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit">Work out again</button>
+</sc-if>
+<sc-if value="{{ isDraft }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ ask }}" aria-expanded="{{ confirming }}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #0E6B6B; color: #FFFFFF; font: inherit; font-weight: 600">Approve payroll</button>
+</sc-if>
+<sc-if value="{{ isApproved }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ t.pay }}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #0E6B6B; color: #FFFFFF; font: inherit; font-weight: 600">Pay salaries</button>
+</sc-if>
+</div>
+
+<sc-if value="{{ confirming }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Confirm approval" style="background: #FFFFFF; border: 1px solid #0E6B6B; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Approve the payroll for December 2026?</h2>
+<ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px">
+<li>Attendance for December 2026 is locked for all 41 people.</li>
+<li>₹6,62,800.00 is recorded as salary to be paid.</li>
+<li>₹21,500.00 of advances is taken back from 9 people.</li>
+<li>The run can no longer be edited. It can only be cancelled, with a reason, and worked out again.</li>
+</ul>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" onClick="{{ approve }}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #0E6B6B; color: #FFFFFF; font: inherit; font-weight: 600">Approve</button>
+<button type="button" onClick="{{ cancelAsk }}" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit">Not now</button>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{ isApproved }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="padding: 12px 14px; border-radius: 8px; background: #DDF0E3; color: #1F6B3A; font-weight: 500">Approved for this design only. Attendance for December 2026 is now locked. Next: pay salaries from Cash and Bank.</div>
+</sc-if>
+
+<section aria-label="Month totals" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 14px">
+<div style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 4px"><div style="font-size: 12px; font-weight: 600; color: #56616C">People in this run</div><div style="letter-spacing: -0.01em; font-weight: 600; font-size: 22px">41</div><div style="font-size: 12px; color: #56616C">22 monthly · 14 daily wage · 5 piece rate</div></div>
+<div style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 4px"><div style="font-size: 12px; font-weight: 600; color: #56616C">Pay earned</div><div style="letter-spacing: -0.01em; font-weight: 600; font-size: 22px">₹6,84,300.00</div><div style="font-size: 12px; color: #56616C">Includes overtime ₹38,450.00</div></div>
+<div style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 4px"><div style="font-size: 12px; font-weight: 600; color: #56616C">Advances taken back</div><div style="letter-spacing: -0.01em; font-weight: 600; font-size: 22px">₹21,500.00</div><div style="font-size: 12px; color: #56616C">From 9 people</div></div>
+<div style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 4px"><div style="font-size: 12px; font-weight: 600; color: #56616C">Net to pay</div><div style="letter-spacing: -0.01em; font-weight: 600; font-size: 22px; color: #0E6B6B">₹6,62,800.00</div><div style="font-size: 12px; color: #56616C">Pay earned less advances</div></div>
+</section>
+
+<div style="padding: 12px 14px; border-radius: 8px; background: #FDF0D5; color: #8A5A00; font-weight: 500">3 people have a day in December with no attendance marked. Their pay counts marked days only. <a href="Attendance.dc.html" style="color: #6B4500">Open attendance</a></div>
+
+<section aria-label="Pay for each person" style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 900px">
+<thead><tr><th scope="col" style="width: 17%">Employee</th><th scope="col" style="width: 10%">Paid</th><th scope="col" style="width: 14%">Payable</th><th scope="col" style="width: 15%; text-align: right">Rate</th><th scope="col" style="width: 11%; text-align: right">Basic pay</th><th scope="col" style="width: 11%; text-align: right">Overtime</th><th scope="col" style="width: 11%; text-align: right">Advance back</th><th scope="col" style="width: 11%; text-align: right">Net pay</th></tr></thead>
+<tbody>
+<tr><th scope="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">Ramesh K.</span><span style="font-size: 12px; color: #56616C">Winder</span></div></th><td>Monthly</td><td><div style="display: flex; flex-direction: column; gap: 2px"><span>30 of 31 days</span><span style="font-size: 12px; color: #A52A1F">1 day unpaid</span></div></td><td style="text-align: right"><div style="display: flex; flex-direction: column; gap: 2px"><span>₹18,600.00</span><span style="font-size: 12px; color: #56616C">a month</span></div></td><td style="text-align: right">₹18,000.00</td><td style="text-align: right"><div style="display: flex; flex-direction: column; gap: 2px"><span>₹1,800.00</span><span style="font-size: 12px; color: #56616C">12.0 h</span></div></td><td style="text-align: right">₹2,000.00</td><td style="text-align: right; font-weight: 600">₹17,800.00</td></tr>
+<tr><th scope="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">Sunita D.</span><span style="font-size: 12px; color: #56616C">Fitter</span></div></th><td>Monthly</td><td>31 of 31 days</td><td style="text-align: right"><div style="display: flex; flex-direction: column; gap: 2px"><span>₹21,700.00</span><span style="font-size: 12px; color: #56616C">a month</span></div></td><td style="text-align: right">₹21,700.00</td><td style="text-align: right"><div style="display: flex; flex-direction: column; gap: 2px"><span>₹1,050.00</span><span style="font-size: 12px; color: #56616C">6.0 h</span></div></td><td style="text-align: right">₹0.00</td><td style="text-align: right; font-weight: 600">₹22,750.00</td></tr>
+<tr><th scope="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">Imran S.</span><span style="font-size: 12px; color: #56616C">Turner</span></div></th><td>Daily wage</td><td>26 days</td><td style="text-align: right"><div style="display: flex; flex-direction: column; gap: 2px"><span>₹650.00</span><span style="font-size: 12px; color: #56616C">a day</span></div></td><td style="text-align: right">₹16,900.00</td><td style="text-align: right"><div style="display: flex; flex-direction: column; gap: 2px"><span>₹1,300.00</span><span style="font-size: 12px; color: #56616C">8.0 h</span></div></td><td style="text-align: right">₹1,000.00</td><td style="text-align: right; font-weight: 600">₹17,200.00</td></tr>
+<tr><th scope="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">Mahesh P.</span><span style="font-size: 12px; color: #56616C">Helper</span></div></th><td>Daily wage</td><td>22.5 days</td><td style="text-align: right"><div style="display: flex; flex-direction: column; gap: 2px"><span>₹500.00</span><span style="font-size: 12px; color: #56616C">a day</span></div></td><td style="text-align: right">₹11,250.00</td><td style="text-align: right">₹0.00</td><td style="text-align: right">₹500.00</td><td style="text-align: right; font-weight: 600">₹10,750.00</td></tr>
+<tr><th scope="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">Kavita R.</span><span style="font-size: 12px; color: #56616C">Assembler</span></div></th><td>Piece rate</td><td>1,480 pieces</td><td style="text-align: right"><div style="display: flex; flex-direction: column; gap: 2px"><span>₹12.00</span><span style="font-size: 12px; color: #56616C">a piece</span></div></td><td style="text-align: right">₹17,760.00</td><td style="text-align: right">₹0.00</td><td style="text-align: right">₹0.00</td><td style="text-align: right; font-weight: 600">₹17,760.00</td></tr>
+<tr><th scope="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">Deepak V.</span><span style="font-size: 12px; color: #56616C">Painter</span></div></th><td>Monthly</td><td><div style="display: flex; flex-direction: column; gap: 2px"><span>29.5 of 31 days</span><span style="font-size: 12px; color: #A52A1F">1.5 days unpaid</span></div></td><td style="text-align: right"><div style="display: flex; flex-direction: column; gap: 2px"><span>₹15,500.00</span><span style="font-size: 12px; color: #56616C">a month</span></div></td><td style="text-align: right">₹14,750.00</td><td style="text-align: right">₹0.00</td><td style="text-align: right">₹0.00</td><td style="text-align: right; font-weight: 600">₹14,750.00</td></tr>
+<tr><th scope="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">Arjun M.</span><span style="font-size: 12px; color: #56616C">Packer</span></div></th><td>Daily wage</td><td>25 days</td><td style="text-align: right"><div style="display: flex; flex-direction: column; gap: 2px"><span>₹550.00</span><span style="font-size: 12px; color: #56616C">a day</span></div></td><td style="text-align: right">₹13,750.00</td><td style="text-align: right"><div style="display: flex; flex-direction: column; gap: 2px"><span>₹1,375.00</span><span style="font-size: 12px; color: #56616C">10.0 h</span></div></td><td style="text-align: right">₹0.00</td><td style="text-align: right; font-weight: 600">₹15,125.00</td></tr>
+<tr><th scope="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">Pooja T.</span><span style="font-size: 12px; color: #56616C">Store keeper</span></div></th><td>Monthly</td><td>31 of 31 days</td><td style="text-align: right"><div style="display: flex; flex-direction: column; gap: 2px"><span>₹24,800.00</span><span style="font-size: 12px; color: #56616C">a month</span></div></td><td style="text-align: right">₹24,800.00</td><td style="text-align: right">₹0.00</td><td style="text-align: right">₹3,000.00</td><td style="text-align: right; font-weight: 600">₹21,800.00</td></tr>
+</tbody>
+<tfoot>
+<tr><th scope="row">Total of the 8 shown</th><td><br></td><td><br></td><td><br></td><td style="text-align: right">₹1,38,910.00</td><td style="text-align: right">₹5,525.00</td><td style="text-align: right">₹6,500.00</td><td style="text-align: right">₹1,37,935.00</td></tr>
+</tfoot>
+</table>
+</div>
+<div style="font-size: 13px; color: #56616C">Showing 8 of 41. Every figure is worked out in the database from attendance, piece work and advances. Nothing is typed in here.</div>
+</section>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 14px">
+<section aria-label="How one line is worked out" style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">How one line is worked out: Ramesh K.</h2>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #56616C">₹18,600.00 a month ÷ 31 days</span><span>₹600.00 a day</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #56616C">30 payable days × ₹600.00</span><span>₹18,000.00</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #56616C">Overtime 12.0 h × ₹150.00 (2 times ₹75.00 an hour)</span><span>₹1,800.00</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #56616C">Advance taken back</span><span>− ₹2,000.00</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid #E2E7EE; font-weight: 600"><span>Net pay</span><span>₹17,800.00</span></div>
+</section>
+<section aria-label="Rules used" style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Rules used for this run</h2>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #56616C">Monthly pay is divided by</span><span style="font-weight: 600; text-align: right">Days in the month (31)</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #56616C">An absent day for monthly staff</span><span style="font-weight: 600; text-align: right">Pay is cut</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #56616C">Overtime is paid at</span><span style="font-weight: 600; text-align: right">2 times the normal rate</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #56616C">Hours past 8 in a day</span><span style="font-weight: 600; text-align: right">Count as overtime</span></div>
+<a href="Settings.dc.html" style="margin-top: auto; font-size: 13px">Change these in Settings</a>
+</section>
+</div>
+
+<sc-if value="{{ hasTip }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: sticky; bottom: 16px; align-self: center; box-sizing: border-box; max-width: 100%; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 16px; border-radius: 8px; background: #17212B; color: #FFFFFF">
+<span>{{ tip }}</span>
+<button type="button" onClick="{{ closeTip }}" style="height: 44px; padding: 0 14px; border: 1px solid #7E8B97; border-radius: 8px; background: #17212B; color: #FFFFFF; font: inherit; font-weight: 600">OK</button>
+</div>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1340}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const approved = !!s.approved;
+const tips = {
+month: 'Month arrows: open another month. A month that is paid can be opened and exported, not changed. Not active in this design.',
+excel: 'Excel: the whole run, one row for each person, with a totals row. Not active in this design.',
+recalc: 'Work out again: reads attendance, piece work and advances again for every person. Use it after correcting a day. Not active in this design.',
+pay: 'Pay salaries: pay each person in cash or from a bank account. Every payment is entered in Cash and Bank, and the month shows as Paid when all 41 are paid. Not active in this design.'
+};
+const t = {};
+Object.keys(tips).forEach((k) => { t[k] = () => this.setState({ tip: tips[k] }); });
+return {
+t: t,
+tip: s.tip || '',
+hasTip: !!s.tip,
+closeTip: () => this.setState({ tip: '' }),
+isDraft: !approved,
+isApproved: approved,
+chip: approved ? 'Approved' : 'Draft',
+chipBg: approved ? '#DDF0E3' : '#E4E7EC',
+chipFg: approved ? '#1F6B3A' : '#344054',
+confirming: !!s.confirming && !approved,
+ask: () => this.setState({ confirming: !s.confirming, tip: '' }),
+cancelAsk: () => this.setState({ confirming: false }),
+approve: () => this.setState({ approved: true, confirming: false, tip: '' })
+};
+}
+}
+</script>
+</body>
+</html>

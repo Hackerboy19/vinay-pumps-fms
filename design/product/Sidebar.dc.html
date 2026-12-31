@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Side menu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<nav aria-label="Main menu" style="box-sizing: border-box; width: 100%; padding: 18px 12px 20px; background: #121C2A; display: flex; flex-direction: column; gap: 2px; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.4; color: #D5DCE5">
+<a href="ChooseCompany.dc.html" aria-label="Vinay Pumps India. Switch company" title="Switch company" style="display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 8px; border: 1px solid #2A3646; border-radius: 10px; background: #18243A; text-decoration: none; color: #D5DCE5">
+<div aria-hidden="true" style="flex: none; width: 34px; height: 34px; border-radius: 8px; background: #0E6B6B; color: #FFFFFF; font-weight: 700; font-size: 13px; letter-spacing: 0.02em; display: flex; align-items: center; justify-content: center">VP</div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0">
+<span style="font-weight: 600; font-size: 13px; letter-spacing: -0.01em; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Vinay Pumps India</span>
+<span style="font-size: 12px; color: #9AA7B2">Owner · Active</span>
+</div>
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#9AA7B2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M5 6l3-3 3 3M5 10l3 3 3-3"></path></svg>
+</a>
+<a href="Main.dc.html" aria-current="{{ a.main.cur }}" style="display: flex; align-items: center; gap: 10px; min-height: 40px; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; text-decoration: none; background: {{ a.main.bg }}; color: {{ a.main.fg }}; font-weight: {{ a.main.w }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5" rx="1"></rect><rect x="9" y="2" width="5" height="5" rx="1"></rect><rect x="2" y="9" width="5" height="5" rx="1"></rect><rect x="9" y="9" width="5" height="5" rx="1"></rect></svg><span>Dashboard</span></a>
+<div style="padding: 14px 10px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8795A6">Trade</div>
+<a href="Invoice.dc.html" aria-current="{{ a.invoice.cur }}" style="display: flex; align-items: center; gap: 10px; min-height: 40px; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; text-decoration: none; background: {{ a.invoice.bg }}; color: {{ a.invoice.fg }}; font-weight: {{ a.invoice.w }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1.5h5.5l3 3v10H4z"></path><path d="M6.5 8h4M6.5 11h4"></path></svg><span>Sales</span></a>
+<a href="Purchases.dc.html" aria-current="{{ a.purchases.cur }}" style="display: flex; align-items: center; gap: 10px; min-height: 40px; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; text-decoration: none; background: {{ a.purchases.bg }}; color: {{ a.purchases.fg }}; font-weight: {{ a.purchases.w }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5h10l-.8 8.5H3.8z"></path><path d="M6 5.5v-1a2 2 0 0 1 4 0v1"></path></svg><span>Purchases</span></a>
+<div style="padding: 14px 10px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8795A6">Factory</div>
+<a href="Stock.dc.html" aria-current="{{ a.stock.cur }}" style="display: flex; align-items: center; gap: 10px; min-height: 40px; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; text-decoration: none; background: {{ a.stock.bg }}; color: {{ a.stock.fg }}; font-weight: {{ a.stock.w }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5l6-3 6 3v6l-6 3-6-3z"></path><path d="M2 5l6 3 6-3M8 8v6"></path></svg><span>Stock</span></a>
+<a href="Production.dc.html" aria-current="{{ a.production.cur }}" style="display: flex; align-items: center; gap: 10px; min-height: 40px; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; text-decoration: none; background: {{ a.production.bg }}; color: {{ a.production.fg }}; font-weight: {{ a.production.w }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14V7.5l4 2.5V7.5l4 2.5V3h3.5v11z"></path></svg><span>Production</span></a>
+<a href="Maintenance.dc.html" aria-current="{{ a.maintenance.cur }}" style="display: flex; align-items: center; gap: 10px; min-height: 40px; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; text-decoration: none; background: {{ a.maintenance.bg }}; color: {{ a.maintenance.fg }}; font-weight: {{ a.maintenance.w }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 4.5a3 3 0 0 1-4 2.8L4 12.8A1.3 1.3 0 0 1 2.2 11l5.5-5.5a3 3 0 0 1 3.8-3.7L9.5 3.8l.5 2.2 2.2.5z"></path></svg><span>Maintenance</span></a>
+<div style="padding: 14px 10px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8795A6">People and money</div>
+<a href="Attendance.dc.html" aria-current="{{ a.attendance.cur }}" style="display: flex; align-items: center; gap: 10px; min-height: 40px; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; text-decoration: none; background: {{ a.attendance.bg }}; color: {{ a.attendance.fg }}; font-weight: {{ a.attendance.w }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5" r="2.5"></circle><path d="M3 14c0-2.8 2.2-4.5 5-4.5s5 1.7 5 4.5"></path></svg><span>People</span></a>
+<a href="Expenses.dc.html" aria-current="{{ a.expenses.cur }}" style="display: flex; align-items: center; gap: 10px; min-height: 40px; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; text-decoration: none; background: {{ a.expenses.bg }}; color: {{ a.expenses.fg }}; font-weight: {{ a.expenses.w }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1.5h8v13l-2-1.2-2 1.2-2-1.2-2 1.2z"></path><path d="M6.5 5.5h3M6.5 8.5h3"></path></svg><span>Daily Expenses</span></a>
+<a href="CashBank.dc.html" aria-current="{{ a.cashbank.cur }}" style="display: flex; align-items: center; gap: 10px; min-height: 40px; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; text-decoration: none; background: {{ a.cashbank.bg }}; color: {{ a.cashbank.fg }}; font-weight: {{ a.cashbank.w }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6l6-4 6 4z"></path><path d="M3.5 6v6M6.5 6v6M9.5 6v6M12.5 6v6M2 14h12"></path></svg><span>Cash and Bank</span></a>
+<div style="padding: 14px 10px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8795A6">Control</div>
+<a href="Reports.dc.html" aria-current="{{ a.reports.cur }}" style="display: flex; align-items: center; gap: 10px; min-height: 40px; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; text-decoration: none; background: {{ a.reports.bg }}; color: {{ a.reports.fg }}; font-weight: {{ a.reports.w }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14h12M4.5 14V8M8 14V3M11.5 14v-4"></path></svg><span>Reports</span></a>
+<a href="Settings.dc.html" aria-current="{{ a.settings.cur }}" style="display: flex; align-items: center; gap: 10px; min-height: 40px; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; text-decoration: none; background: {{ a.settings.bg }}; color: {{ a.settings.fg }}; font-weight: {{ a.settings.w }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5h6M12 4.5h2M2 11.5h2M8 11.5h6"></path><circle cx="10" cy="4.5" r="1.8"></circle><circle cx="6" cy="11.5" r="1.8"></circle></svg><span>Settings</span></a>
+<div style="margin-top: 14px; padding: 12px 10px 0; border-top: 1px solid #243044; font-size: 11px; letter-spacing: 0.02em; color: #8795A6">Factory Management System</div>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["main","invoice","purchases","stock","production","maintenance","attendance","expenses","cashbank","reports","settings"],"default":"main"},"$preview":{"width":232,"height":760}}'>
+class Component extends DCLogic {
+renderVals() {
+const active = this.props.active ?? 'main';
+const keys = ['main', 'invoice', 'purchases', 'stock', 'production', 'maintenance', 'attendance', 'expenses', 'cashbank', 'reports', 'settings'];
+const a = {};
+keys.forEach((k) => {
+const on = k === active;
+a[k] = { bg: on ? '#0E6B6B' : 'transparent', fg: on ? '#FFFFFF' : '#D5DCE5', w: on ? 600 : 500, cur: on ? 'page' : undefined };
+});
+return { a: a };
+}
+}
+</script>
+</body>
+</html>

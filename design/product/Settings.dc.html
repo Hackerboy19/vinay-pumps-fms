@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0E6B6B}a:hover{color:#0A4F4F}
+nav a:not([aria-current]):hover{background:rgba(255,255,255,.08) !important}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{padding:9px 10px;border-bottom:1px solid #E2E7EE;text-align:left;font-weight:400;vertical-align:top}
+.t thead th{font-size:12px;font-weight:600;color:#475467;background:#F3F5F8;border-bottom:0}
+.t thead th:first-child{border-radius:8px 0 0 8px}.t thead th:last-child{border-radius:0 8px 8px 0}
+.t tbody tr:hover th,.t tbody tr:hover td{background:#FAFBFD}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F4F6F9; color: #17212B; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums">
+
+<div style="flex: 1 0 232px; box-sizing: border-box; background: #121C2A; display: flex; flex-direction: column">
+<dc-import name="Sidebar" active="settings" hint-size="232px,640px"></dc-import>
+</div>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 20px">
+<div style="margin: -24px -28px 0">
+<dc-import name="Topbar" page="Settings" hint-size="100%,61px"></dc-import>
+</div>
+
+<div aria-label="Settings sections" style="display: flex; flex-wrap: wrap; gap: 4px 20px; border-bottom: 1px solid #D5DBE3">
+<a href="Settings.dc.html" aria-current="page" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; padding: 0 2px; border-bottom: 2px solid #0E6B6B; color: #0E6B6B; font-weight: 600; text-decoration: none">Rules and numbering</a>
+<a href="Company.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; padding: 0 2px; border-bottom: 2px solid transparent; color: #56616C; font-weight: 500; text-decoration: none">Company and modules</a>
+<a href="Team.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; padding: 0 2px; border-bottom: 2px solid transparent; color: #56616C; font-weight: 500; text-decoration: none">Members and roles</a>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<h1 style="margin: 0; letter-spacing: -0.01em; font-weight: 600; font-size: 26px; flex: 1 1 200px">Settings</h1>
+<button type="button" onClick="{{ t.audit }}" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit">Audit log</button>
+<button type="button" onClick="{{ t.masters }}" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit">Items, parties and lists</button>
+<button type="button" onClick="{{ save }}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #0E6B6B; color: #FFFFFF; font: inherit; font-weight: 600">Save settings</button>
+</div>
+
+<sc-if value="{{ saved }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="padding: 12px 14px; border-radius: 8px; background: #DDF0E3; color: #1F6B3A; font-weight: 500">Saved for this preview only. In the full system every change to a setting is written to the audit log with who changed it and when.</div>
+</sc-if>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 14px">
+<section aria-label="Company" style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Company</h2>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #56616C">Name</span><span style="font-weight: 600; text-align: right">Vinay Pumps India Pvt. Ltd.</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #56616C">GST registration</span><span style="font-weight: 600; text-align: right">Registered · [YOUR GSTIN]</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #56616C">State</span><span style="font-weight: 600; text-align: right">Rajasthan (08) [CONFIRM]</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #56616C">Address</span><span style="font-weight: 600; text-align: right">[YOUR ADDRESS]</span></div>
+</section>
+<section aria-label="Financial year and month lock" style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Financial year and month lock</h2>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #56616C">Financial year</span><span style="font-weight: 600; text-align: right">2026-27, April to March</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #56616C">Books locked up to</span><span style="font-weight: 600; text-align: right">November 2026</span></div>
+<button type="button" onClick="{{ t.lock }}" style="align-self: flex-start; height: 44px; padding: 0 14px; border: 1px solid #17212B; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit; font-weight: 600">Lock December 2026</button>
+</section>
+</div>
+
+<section aria-label="Limits and rules" style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Limits and rules</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 12px">
+<sc-for list="{{ fields }}" as="f" hint-placeholder-count="9">
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<label for="{{ f.id }}" style="font-size: 12px; font-weight: 600; color: #56616C">{{ f.label }}</label>
+<input id="{{ f.id }}" type="text" value="{{ f.val }}" onChange="{{ f.set }}" style="height: 44px; box-sizing: border-box; width: 100%; padding: 0 10px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit">
+</div>
+</sc-for>
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<label for="set-div" style="font-size: 12px; font-weight: 600; color: #56616C">Monthly salary is divided by</label>
+<select id="set-div" value="{{ divisor }}" onChange="{{ onDivisor }}" style="height: 44px; padding: 0 10px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit"><option value="calendar">Days in the month</option><option value="26">26 days</option><option value="30">30 days</option></select>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px">
+<sc-for list="{{ switches }}" as="w" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid #E2E7EE; border-radius: 8px">
+<span>{{ w.label }}</span>
+<button type="button" role="switch" aria-checked="{{ w.on }}" aria-label="{{ w.label }}" onClick="{{ w.flip }}" style="flex: none; width: 72px; height: 44px; border: 1px solid #17212B; border-radius: 22px; font: inherit; font-weight: 600; background: {{ w.bg }}; color: {{ w.fg }}">{{ w.text }}</button>
+</div>
+</sc-for>
+</div>
+</section>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 14px; align-items: start">
+<section aria-label="Users and roles" style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 10px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600; flex: 1 1 140px">Users and roles</h2>
+<a href="Team.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; text-decoration: none; display: flex; align-items: center">Open members and roles</a>
+</div>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 400px">
+<thead><tr><th scope="col" style="width: 36%">Role</th><th scope="col" style="width: 50%">Can work on</th><th scope="col" style="width: 14%; text-align: right">Users</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight: 500">Owner</th><td>Everything, approvals, month lock</td><td style="text-align: right">1</td></tr>
+<tr><th scope="row" style="font-weight: 500">Accountant</th><td>Purchases, payments, cash and bank, reports</td><td style="text-align: right">1</td></tr>
+<tr><th scope="row" style="font-weight: 500">Sales and dispatch</th><td>Sales bills, receipts, dispatch</td><td style="text-align: right">2</td></tr>
+<tr><th scope="row" style="font-weight: 500">Store keeper</th><td>Stock and stock adjustments</td><td style="text-align: right">1</td></tr>
+<tr><th scope="row" style="font-weight: 500">Production supervisor</th><td>Production batches</td><td style="text-align: right">2</td></tr>
+<tr><th scope="row" style="font-weight: 500">HR and timekeeper</th><td>Attendance, advances, salary</td><td style="text-align: right">1</td></tr>
+<tr><th scope="row" style="font-weight: 500">Viewer (chartered accountant)</th><td>Sees reports, cannot change anything</td><td style="text-align: right">1</td></tr>
+</tbody>
+</table>
+</div>
+<div style="font-size: 13px; color: #56616C">Each person sees only the sections their role allows. For example, a sales user cannot open salary.</div>
+</section>
+<section aria-label="Number series" style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 10px; min-width: 0">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600; min-height: 44px; display: flex; align-items: center">Number series, 2026-27</h2>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 400px">
+<thead><tr><th scope="col" style="width: 16%">Series</th><th scope="col" style="width: 48%">Used for</th><th scope="col" style="width: 36%">Next number</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight: 500">INV</th><td>GST bill (Tax Invoice)</td><td>INV/26-27/0418</td></tr>
+<tr><th scope="row" style="font-weight: 500">BOS</th><td>Non-GST bill (Bill of Supply)</td><td>BOS/26-27/0007</td></tr>
+<tr><th scope="row" style="font-weight: 500">RCT</th><td>Receipt from customer</td><td>RCT/26-27/0330</td></tr>
+<tr><th scope="row" style="font-weight: 500">PUR</th><td>Purchase bill</td><td>PUR/26-27/0306</td></tr>
+<tr><th scope="row" style="font-weight: 500">PAY</th><td>Payment to supplier</td><td>PAY/26-27/0188</td></tr>
+<tr><th scope="row" style="font-weight: 500">BAT</th><td>Production batch</td><td>BAT/26-27/0213</td></tr>
+<tr><th scope="row" style="font-weight: 500">EXP</th><td>Daily expense</td><td>EXP/26-27/0617</td></tr>
+<tr><th scope="row" style="font-weight: 500">MNT</th><td>Maintenance job</td><td>MNT/26-27/0042</td></tr>
+</tbody>
+</table>
+</div>
+<div style="font-size: 13px; color: #56616C">A number is given only when a document is posted, so there are no gaps and no repeats. Numbers start again each financial year.</div>
+</section>
+</div>
+
+<sc-if value="{{ hasTip }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: sticky; bottom: 16px; align-self: center; box-sizing: border-box; max-width: 100%; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 16px; border-radius: 8px; background: #17212B; color: #FFFFFF">
+<span>{{ tip }}</span>
+<button type="button" onClick="{{ closeTip }}" style="height: 44px; padding: 0 14px; border: 1px solid #7E8B97; border-radius: 8px; background: #17212B; color: #FFFFFF; font: inherit; font-weight: 600">OK</button>
+</div>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1384}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const vals = s.vals || {};
+const flips = s.flips || {};
+const defs = [
+['approve', 'Expense needs approval above ₹', '5,000'],
+['backdate', 'Back-dated entry allowed up to (days)', '7'],
+['cashExp', 'Cash expense is flagged above ₹', '10,000'],
+['cashRct', 'Cash receipt is flagged from ₹', '2,00,000'],
+['eway', 'E-way bill reminder above ₹', '50,000'],
+['msme', 'Small supplier to be paid within (days)', '45'],
+['ot', 'Overtime is paid at (times normal rate)', '2'],
+['week', 'Weekly hours warning after (hours)', '48'],
+['bom', 'Material overuse alert above (%)', '5']
+];
+const fields = defs.map((d) => ({
+id: 'set-' + d[0],
+label: d[1],
+val: vals[d[0]] === undefined ? d[2] : vals[d[0]],
+set: (e) => {
+const next = Object.assign({}, vals);
+next[d[0]] = e.target.value;
+this.setState({ vals: next, saved: false });
+}
+}));
+const swDefs = [
+['round', 'Round the bill total to the nearest rupee', true],
+['credit', 'Stop a bill that crosses the credit limit', false],
+['cash', 'Stop cash in hand going below zero', false]
+];
+const switches = swDefs.map((d) => {
+const on = flips[d[0]] === undefined ? d[2] : flips[d[0]];
+return {
+label: d[1],
+on: on,
+text: on ? 'On' : 'Off',
+bg: on ? '#17212B' : '#FFFFFF',
+fg: on ? '#FFFFFF' : '#17212B',
+flip: () => {
+const next = Object.assign({}, flips);
+next[d[0]] = !on;
+this.setState({ flips: next, saved: false });
+}
+};
+});
+const tips = {
+audit: 'Audit log: every change to any record, with who made it, when, and the old and new values. Nothing can be removed from it. Not active in this preview.',
+masters: 'Items, parties and lists: items with HSN and GST rate, customers and suppliers, units, expense categories, shifts, machines. Not active in this preview.',
+lock: 'Lock December 2026: only the Owner can lock a month. After that, nothing dated in that month can be added, changed or cancelled. Not active in this preview.',
+user: 'Add user: name, phone or email for sign-in, and a role. A person who leaves is switched off, never deleted. Not active in this preview.'
+};
+const t = {};
+Object.keys(tips).forEach((k) => { t[k] = () => this.setState({ tip: tips[k] }); });
+return {
+t: t,
+tip: s.tip || '',
+hasTip: !!s.tip,
+closeTip: () => this.setState({ tip: '' }),
+fields: fields,
+switches: switches,
+divisor: s.divisor || 'calendar',
+onDivisor: (e) => this.setState({ divisor: e.target.value, saved: false }),
+saved: !!s.saved,
+save: () => this.setState({ saved: true })
+};
+}
+}
+</script>
+</body>
+</html>

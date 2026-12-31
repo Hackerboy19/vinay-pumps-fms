@@ -42,7 +42,8 @@ https://claude.ai/artifact/8yGwh5azpEsG3h1x4Txcor#play-Main
 | `docs/06-hosting.md` | Where it will run, and how it is backed up |
 | `docs/07-companies.md` | How many companies share one database and are kept apart |
 | `docs/schema-reference.md` | Every table and column, generated from the database |
-| `design/preview/` | The screen designs behind the clickable preview, as reference |
+| `design/preview/` | The screen designs behind the clickable preview shown to the first owner |
+| `design/product/` | Version 2 of the screen designs: many companies, sign-in, seller console, payroll run. The reference for new screens |
 | `src/app/[lang]/` | The web app's pages, one copy per language |
 | `src/components/` | The left menu, top bar and other shared parts |
 | `src/lib/i18n/` | All wording, in English (`en.ts`) and Hindi (`hi.ts`) |

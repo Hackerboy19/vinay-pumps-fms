@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reports</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0E6B6B}a:hover{color:#0A4F4F}
+nav a:not([aria-current]):hover{background:rgba(255,255,255,.08) !important}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{padding:9px 10px;border-bottom:1px solid #E2E7EE;text-align:left;font-weight:400;vertical-align:top}
+.t thead th{font-size:12px;font-weight:600;color:#475467;background:#F3F5F8;border-bottom:0}
+.t thead th:first-child{border-radius:8px 0 0 8px}.t thead th:last-child{border-radius:0 8px 8px 0}
+.t tbody tr:hover th,.t tbody tr:hover td{background:#FAFBFD}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F4F6F9; color: #17212B; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums">
+
+<div style="flex: 1 0 232px; box-sizing: border-box; background: #121C2A; display: flex; flex-direction: column">
+<dc-import name="Sidebar" active="reports" hint-size="232px,640px"></dc-import>
+</div>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 20px">
+<div style="margin: -24px -28px 0">
+<dc-import name="Topbar" page="Reports" hint-size="100%,61px"></dc-import>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<h1 style="margin: 0; letter-spacing: -0.01em; font-weight: 600; font-size: 26px; flex: 1 1 200px">Reports</h1>
+<button type="button" onClick="{{ t.month }}" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit">December 2026</button>
+<button type="button" onClick="{{ t.print }}" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit">Print</button>
+<button type="button" onClick="{{ t.exp }}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #0E6B6B; color: #FFFFFF; font: inherit; font-weight: 600">Export to Excel</button>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px">
+
+<section aria-label="Choose a report" style="flex: 1 1 250px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0 0 2px; font-size: 15px; font-weight: 600">Choose a report</h2>
+<sc-for list="{{ list }}" as="r" hint-placeholder-count="4">
+<button type="button" onClick="{{ r.pick }}" aria-pressed="{{ r.on }}" style="min-height: 44px; padding: 8px 12px; border: 1px solid #17212B; border-radius: 8px; font: inherit; font-weight: 500; text-align: left; background: {{ r.bg }}; color: {{ r.fg }}">{{ r.label }}</button>
+</sc-for>
+<div style="margin-top: 10px; font-size: 12px; font-weight: 600; color: #56616C">Also in the full system</div>
+<div style="font-size: 13px; color: #56616C; line-height: 1.6">Customer ledger, supplier ledger, stock ledger, sales and purchase registers, HSN summary, cash and bank book, salary sheet, attendance register, audit log.</div>
+</section>
+
+<section aria-label="Report" style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 600">{{ title }}</h2>
+<div style="font-size: 13px; color: #56616C">{{ note }}</div>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 560px; font-size: 13px">
+<thead><tr><th scope="col" style="width: 28%">{{ h.c0 }}</th><th scope="col" style="width: 18%; text-align: right">{{ h.c1 }}</th><th scope="col" style="width: 18%; text-align: right">{{ h.c2 }}</th><th scope="col" style="width: 18%; text-align: right">{{ h.c3 }}</th><th scope="col" style="width: 18%; text-align: right">{{ h.c4 }}</th></tr></thead>
+<tbody>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="5">
+<tr><th scope="row" style="font-weight: {{ r.w }}">{{ r.c0 }}</th><td style="text-align: right; font-weight: {{ r.w }}">{{ r.c1 }}</td><td style="text-align: right; font-weight: {{ r.w }}">{{ r.c2 }}</td><td style="text-align: right; font-weight: {{ r.w }}">{{ r.c3 }}</td><td style="text-align: right; font-weight: {{ r.w }}">{{ r.c4 }}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+
+</div>
+
+<sc-if value="{{ hasTip }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: sticky; bottom: 16px; align-self: center; box-sizing: border-box; max-width: 100%; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 16px; border-radius: 8px; background: #17212B; color: #FFFFFF">
+<span>{{ tip }}</span>
+<button type="button" onClick="{{ closeTip }}" style="height: 44px; padding: 0 14px; border: 1px solid #7E8B97; border-radius: 8px; background: #17212B; color: #FFFFFF; font: inherit; font-weight: 600">OK</button>
+</div>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":820}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const rep = s.rep || 'pl';
+const reports = {
+pl: {
+label: 'Monthly profit and loss',
+title: 'Monthly profit and loss, December 2026 (to the 26th)',
+note: 'A management view for the owner. Material is charged at first-in-first-out cost. It is not the audited accounts.',
+head: ['Particulars', 'This month ₹', 'Last month ₹', 'Change ₹', 'Share of sales'],
+rows: [
+['Sales, without GST', '15,75,900.00', '14,10,200.00', '+1,65,700.00', '100.0%'],
+['Material used in goods sold', '10,45,300.00', '9,48,600.00', '+96,700.00', '66.3%'],
+['Wages and salary', '2,38,400.00', '2,31,000.00', '+7,400.00', '15.1%'],
+['Daily expenses', '1,12,800.00', '1,04,500.00', '+8,300.00', '7.2%'],
+['Profit before depreciation and tax', '1,79,400.00', '1,26,100.00', '+53,300.00', '11.4%']
+],
+bold: [4]
+},
+gst: {
+label: 'GST summary',
+title: 'GST summary of sales and purchases, December 2026',
+note: 'Bills of the month by kind. The full registers and the HSN summary export to Excel for the accountant.',
+head: ['Kind of bill', 'Taxable ₹', 'CGST + SGST ₹', 'IGST ₹', 'Bill total ₹'],
+rows: [
+['GST bills, same state', '11,20,000.00', '2,01,600.00', '0.00', '13,21,600.00'],
+['GST bills, other state', '3,60,000.00', '0.00', '64,800.00', '4,24,800.00'],
+['Non-GST bills (Bill of Supply)', '95,900.00', '0.00', '0.00', '95,900.00'],
+['Total sales', '15,75,900.00', '2,01,600.00', '64,800.00', '18,42,300.00'],
+['Purchases with GST', '8,27,500.00', '1,48,950.00', '0.00', '9,76,450.00']
+],
+bold: [3]
+},
+age: {
+label: 'Customers who owe',
+title: 'Customers who owe, as on 26-12-2026',
+note: 'By the age of each unpaid bill, counted from the bill date. The total owed is ₹7,31,800.00.',
+head: ['Customer', '0 to 30 days ₹', '31 to 45 days ₹', '46 to 90 days ₹', 'Over 90 days ₹'],
+rows: [
+['Dealer A, Jaipur', '86,300.00', '56,000.00', '0.00', '0.00'],
+['Dealer B, Ahmedabad', '1,48,700.00', '62,500.00', '52,000.00', '0.00'],
+['Dealer C, Kota', '1,02,000.00', '38,000.00', '0.00', '0.00'],
+['Dealer D, Udaipur', '75,000.00', '30,000.00', '40,000.00', '41,300.00'],
+['Total', '4,12,000.00', '1,86,500.00', '92,000.00', '41,300.00']
+],
+bold: [4]
+},
+stock: {
+label: 'Stock value',
+title: 'Stock value by group, as on 26-12-2026',
+note: 'Each item is valued lot by lot at first-in-first-out cost.',
+head: ['Group', 'Items', 'Low or out', 'Value ₹', 'Share of value'],
+rows: [
+['Raw material', '6', '3', '2,40,396.00', '50.2%'],
+['Packing', '1', '1', '1,710.00', '0.4%'],
+['Finished goods', '3', '1', '2,36,572.00', '49.4%'],
+['Total', '10', '5', '4,78,678.00', '100.0%']
+],
+bold: [3]
+}
+};
+const tips = {
+month: 'Month picker: every report changes to the month or date range you choose. Not active in this preview.',
+print: 'Print: prints the report on screen with the company name and the date range. Not active in this preview.',
+exp: 'Export to Excel: downloads the report as an Excel file for the accountant. Not active in this preview.'
+};
+const t = {};
+Object.keys(tips).forEach((k) => { t[k] = () => this.setState({ tip: tips[k] }); });
+const cur = reports[rep];
+const list = Object.keys(reports).map((k) => ({
+label: reports[k].label,
+on: rep === k,
+bg: rep === k ? '#17212B' : '#FFFFFF',
+fg: rep === k ? '#FFFFFF' : '#17212B',
+pick: () => this.setState({ rep: k })
+}));
+return {
+t: t,
+tip: s.tip || '',
+hasTip: !!s.tip,
+closeTip: () => this.setState({ tip: '' }),
+list: list,
+title: cur.title,
+note: cur.note,
+h: { c0: cur.head[0], c1: cur.head[1], c2: cur.head[2], c3: cur.head[3], c4: cur.head[4] },
+rows: cur.rows.map((r, i) => ({ c0: r[0], c1: r[1], c2: r[2], c3: r[3], c4: r[4], w: cur.bold.indexOf(i) !== -1 ? 600 : 400 }))
+};
+}
+}
+</script>
+</body>
+</html>

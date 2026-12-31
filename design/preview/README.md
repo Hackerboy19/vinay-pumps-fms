@@ -23,5 +23,8 @@ Live preview: https://claude.ai/artifact/8yGwh5azpEsG3h1x4Txcor#play-Main
 | `Sidebar.dc.html`, `Topbar.dc.html` | The side menu and top bar shared by every screen |
 | `canvas.json` | How the screens are laid out in the design tool |
 
+A newer set, with the screens for many companies, sign-in, payroll and the
+seller console, is in `design/product/`. Build new screens from that one.
+
 They are design files, not app code: they open in Claude's design canvas, not
 in a browser on their own. All names and figures in them are invented sample data.

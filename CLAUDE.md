@@ -24,7 +24,8 @@ Read this file first in every session. Then read the document for the task in ha
 | `docs/06-hosting.md` | Where it runs: the web app on Vercel, the database on Amazon Aurora PostgreSQL; how the database is reached and loaded |
 | `docs/07-companies.md` | Many companies in one database: how they are kept apart, and the rules for new tables, functions and views |
 | `docs/schema-reference.md` | Every table and column, generated from the database |
-| `design/preview/` | The eleven screens of the clickable preview shown to the owner, as reference for layout, colours and wording |
+| `design/preview/` | The eleven screens of the clickable preview shown to the owner, as they stood on 26 December 2026 |
+| `design/product/` | Version 2 of the screen designs, the reference for layout, colours and wording: the eleven screens with the company switcher, plus sign-in, choose a company, members and roles, company and modules, payroll run and the seller console |
 | `supabase/migrations/` | The schema. The source of truth. The folder keeps its name; the database is plain PostgreSQL |
 | `supabase/platform/plain_postgres.sql` | What a plain PostgreSQL server needs before the migrations: three roles and the `auth` schema |
 | `scripts/migrate.mjs` | Loads the database during a production build on Vercel |
@@ -182,8 +183,8 @@ and do not change an expected figure to make a test pass.
 - Every list has search, filters, a totals row and Excel export. Escape cells
   that start with `=`, `+`, `-` or `@` on export.
 
-**Screens** follow section 9 of the plan and the preview designs in
-`design/preview/`: a left menu of eleven entries with a top bar; list,
+**Screens** follow section 9 of the plan and the designs in
+`design/product/`: a left menu of eleven entries with a top bar; list,
 document form and report page types; Attendance and Daily Expenses must work
 well on a phone; status colours grey Draft, blue Posted,
 amber Part paid or Pending, green Paid or Approved, red Overdue or Cancelled.
