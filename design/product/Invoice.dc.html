@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sales invoice</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0E6B6B}a:hover{color:#0A4F4F}
+nav a:not([aria-current]):hover{background:rgba(255,255,255,.08) !important}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{padding:9px 10px;border-bottom:1px solid #E2E7EE;text-align:left;font-weight:400;vertical-align:top}
+.t thead th{font-size:12px;font-weight:600;color:#475467;background:#F3F5F8;border-bottom:0}
+.t thead th:first-child{border-radius:8px 0 0 8px}.t thead th:last-child{border-radius:0 8px 8px 0}
+.t tbody tr:hover th,.t tbody tr:hover td{background:#FAFBFD}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F4F6F9; color: #17212B; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums">
+
+<div style="flex: 1 0 232px; box-sizing: border-box; background: #121C2A; display: flex; flex-direction: column">
+<dc-import name="Sidebar" active="invoice" hint-size="232px,640px"></dc-import>
+</div>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 14px">
+<div style="margin: -24px -28px 6px">
+<dc-import name="Topbar" page="Sales" hint-size="100%,61px"></dc-import>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 6px">
+<div style="flex: 1 1 280px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<h1 style="margin: 0; letter-spacing: -0.01em; font-weight: 600; font-size: 26px">{{ docTitle }}</h1>
+<sc-if value="{{ draft }}" hint-placeholder-val="{{ true }}"><span style="padding: 4px 10px; border-radius: 12px; background: #E7EAE8; color: #3A4650; font-size: 12px; font-weight: 600">Draft</span></sc-if>
+<sc-if value="{{ posted }}" hint-placeholder-val="{{ false }}"><span style="padding: 4px 10px; border-radius: 12px; background: #DCE8F7; color: #1D4E89; font-size: 12px; font-weight: 600">Posted</span></sc-if>
+<span style="color: #56616C">{{ docNo }}</span>
+</div>
+<sc-if value="{{ draft }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<button type="button" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit" onClick="{{ t.save }}">Save draft</button>
+<button type="button" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit" onClick="{{ t.preview }}">Print preview</button>
+<button type="button" onClick="{{ post }}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #0E6B6B; color: #FFFFFF; font: inherit; font-weight: 600">Post invoice</button>
+</div>
+</sc-if>
+<sc-if value="{{ posted }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<button type="button" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit" onClick="{{ t.print }}">Print</button>
+<button type="button" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit" onClick="{{ t.dispatch }}">Create dispatch</button>
+<a href="CashBank.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; text-decoration: none; display: flex; align-items: center">Record receipt</a>
+<button type="button" onClick="{{ newBill }}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #0E6B6B; color: #FFFFFF; font: inherit; font-weight: 600">New invoice</button>
+</div>
+</sc-if>
+</div>
+
+<sc-if value="{{ posted }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="padding: 12px 14px; border-radius: 8px; background: #DDF0E3; color: #1F6B3A; font-weight: 500">Posted as {{ docNo }}. Stock is reduced by 7 Nos and ₹{{ grand }} is added to Dealer A's ledger. The bill is now locked.</div>
+</sc-if>
+<sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="padding: 12px 14px; border-radius: 8px; background: #F9DEDB; color: #A52A1F; font-weight: 500">{{ err }}</div>
+</sc-if>
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px">
+
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+
+<section aria-label="Bill details" style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 12px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span id="bt-label" style="font-size: 12px; font-weight: 600; color: #56616C">Bill type</span>
+<div role="group" aria-labelledby="bt-label" style="display: flex">
+<button type="button" onClick="{{ pickGst }}" aria-pressed="{{ gst }}" style="flex: 1; height: 44px; padding: 0 10px; border: 1px solid #17212B; border-radius: 8px 0 0 8px; font: inherit; font-weight: 600; background: {{ gstBg }}; color: {{ gstFg }}">GST bill</button>
+<button type="button" onClick="{{ pickNon }}" aria-pressed="{{ nonGst }}" style="flex: 1; height: 44px; padding: 0 10px; border: 1px solid #17212B; border-left: 0; border-radius: 0 8px 8px 0; font: inherit; font-weight: 600; background: {{ nonBg }}; color: {{ nonFg }}">Non-GST bill</button>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="inv-cust" style="font-size: 12px; font-weight: 600; color: #56616C">Customer</label>
+<select id="inv-cust" style="height: 44px; padding: 0 10px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit"><option>Dealer A, Jaipur</option><option>Dealer B, Ahmedabad</option><option>Dealer C, Kota</option></select>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; font-weight: 600; color: #56616C">Invoice date</span>
+<button type="button" aria-label="Invoice date, 26-12-2026. Change date" style="height: 44px; padding: 0 10px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit; text-align: left" onClick="{{ t.date }}">26-12-2026</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="inv-pos" style="font-size: 12px; font-weight: 600; color: #56616C">Place of supply</label>
+<select id="inv-pos" style="height: 44px; padding: 0 10px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit"><option>Rajasthan (08), same state</option><option>Gujarat (24), other state</option></select>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="inv-terms" style="font-size: 12px; font-weight: 600; color: #56616C">Payment terms</label>
+<select id="inv-terms" style="height: 44px; padding: 0 10px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit"><option>14 days</option><option>Immediate</option><option>30 days</option><option>45 days</option></select>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; font-weight: 600; color: #56616C">Due date</span>
+<div style="height: 44px; display: flex; align-items: center; font-weight: 600">09-01-2027</div>
+</div>
+</div>
+<sc-if value="{{ nonGst }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 8px; background: #FDF0D5">
+<div style="color: #8A5A00; font-weight: 500">These items normally carry GST. A non-GST bill needs a reason, prints as a Bill of Supply, and is listed in the non-GST report for the accountant.</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="inv-reason" style="font-size: 12px; font-weight: 600; color: #5C4300">Reason for non-GST bill</label>
+<input id="inv-reason" type="text" value="{{ reason }}" onChange="{{ onReason }}" placeholder="Write the reason here" style="height: 44px; box-sizing: border-box; padding: 0 10px; border: 1px solid #B7791F; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit">
+</div>
+</div>
+</sc-if>
+</section>
+
+<section aria-label="Items" style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 10px; min-width: 0">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Items</h2>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 700px">
+<thead><tr><th scope="col" style="width: 27%">Item</th><th scope="col" style="width: 9%; text-align: right">Qty</th><th scope="col" style="width: 11%; text-align: right">Rate ₹</th><th scope="col" style="width: 8%; text-align: right">Disc</th><th scope="col" style="width: 13%; text-align: right">Taxable ₹</th><th scope="col" style="width: 8%; text-align: right">GST</th><th scope="col" style="width: 11%; text-align: right">Tax ₹</th><th scope="col" style="width: 13%; text-align: right">Total ₹</th></tr></thead>
+<tbody>
+<tr><th scope="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">Monoblock pump 1 HP</span><span style="font-size: 12px; color: #56616C">HSN 8413 · On hand 64 Nos</span></div></th><td style="text-align: right">6 Nos</td><td style="text-align: right">3,150.00</td><td style="text-align: right">5%</td><td style="text-align: right">17,955.00</td><td style="text-align: right">{{ gstPct }}</td><td style="text-align: right">{{ tax1 }}</td><td style="text-align: right; font-weight: 600">{{ tot1 }}</td></tr>
+<tr><th scope="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">Openwell pump 1.5 HP</span><span style="font-size: 12px; color: #56616C">HSN 8413 · On hand 14 Nos</span></div></th><td style="text-align: right">1 Nos</td><td style="text-align: right">6,796.00</td><td style="text-align: right">0%</td><td style="text-align: right">6,796.00</td><td style="text-align: right">{{ gstPct }}</td><td style="text-align: right">{{ tax2 }}</td><td style="text-align: right; font-weight: 600">{{ tot2 }}</td></tr>
+<tr><th scope="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">Freight</span><span style="font-size: 12px; color: #56616C">Charge line, not stock</span></div></th><td style="text-align: right">1</td><td style="text-align: right">500.00</td><td style="text-align: right">0%</td><td style="text-align: right">500.00</td><td style="text-align: right">{{ gstPct }}</td><td style="text-align: right">{{ tax3 }}</td><td style="text-align: right; font-weight: 600">{{ tot3 }}</td></tr>
+</tbody>
+</table>
+</div>
+<sc-if value="{{ draft }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<button type="button" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit" onClick="{{ t.addItem }}">Add item</button>
+<button type="button" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit" onClick="{{ t.addCharge }}">Add freight or packing</button>
+</div>
+</sc-if>
+</section>
+
+<section aria-label="Totals" style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-wrap: wrap; gap: 20px">
+<div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 8px; color: #56616C; font-size: 13px">
+<div>Tax is worked out line by line and rounded to the paisa. Freight and packing are lines of their own, so they carry tax like the goods.</div>
+<div style="color: #17212B; font-weight: 500">{{ words }}</div>
+</div>
+<div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 12px"><span>Gross</span><span>26,196.00</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span>Discount</span><span>−945.00</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span>Taxable value</span><span>25,251.00</span></div>
+<sc-if value="{{ gst }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 12px"><span>CGST 9%</span><span>2,272.59</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span>SGST 9%</span><span>2,272.59</span></div>
+</div>
+</sc-if>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span>Round off</span><span>{{ roundOff }}</span></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 10px; border-top: 1px solid #E2E7EE"><span style="font-weight: 600">Grand total</span><span style="letter-spacing: -0.01em; font-weight: 600; font-size: 24px">₹{{ grand }}</span></div>
+</div>
+</section>
+
+</div>
+
+<aside style="flex: 1 1 250px; display: flex; flex-direction: column; gap: 14px">
+<section aria-label="Customer" style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Dealer A, Jaipur</h2>
+<div style="font-size: 12px; color: #56616C">Registered dealer · Rajasthan (08)</div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span>Owes now</span><span style="font-weight: 600">₹1,42,300.00</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span>After this bill</span><span style="font-weight: 600">₹{{ after }}</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span>Credit limit</span><span style="font-weight: 600">₹5,00,000.00</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span>Oldest unpaid bill</span><span style="font-weight: 600">38 days</span></div>
+</section>
+<section aria-label="What posting does" style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">What posting does</h2>
+<div>Gives the bill its number: INV series for a GST bill, BOS series for a non-GST bill.</div>
+<div>Takes the goods out of stock, oldest lot first.</div>
+<div>Adds the grand total to the customer's ledger.</div>
+<div>Locks the bill. A mistake is fixed by cancelling it or by a credit note, never by editing.</div>
+</section>
+</aside>
+
+</div>
+<sc-if value="{{ hasTip }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: sticky; bottom: 16px; align-self: center; box-sizing: border-box; max-width: 100%; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 16px; border-radius: 8px; background: #17212B; color: #FFFFFF">
+<span>{{ tip }}</span>
+<button type="button" onClick="{{ closeTip }}" style="height: 44px; padding: 0 14px; border: 1px solid #7E8B97; border-radius: 8px; background: #17212B; color: #FFFFFF; font: inherit; font-weight: 600">OK</button>
+</div>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1100}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const gst = s.gst !== false;
+const posted = !!s.posted;
+const reason = s.reason || '';
+const err = s.err || '';
+const tips = {
+save: 'Save draft: keeps the bill without a number and without touching stock or the ledger. Not active in this preview.',
+preview: 'Print preview: shows the bill as it will print, as a Tax Invoice or a Bill of Supply. Not active in this preview.',
+date: 'Date picker: a future date, or a date in a locked month, is refused. Not active in this preview.',
+addItem: 'Add item: pick an item and its unit, rate, HSN and GST rate fill in. Not active in this preview.',
+addCharge: 'Add freight or packing: adds a charge line that carries tax like the goods. Not active in this preview.',
+print: 'Print: prints the posted bill or saves it as a PDF. Not active in this preview.',
+dispatch: 'Create dispatch: makes the delivery challan for this bill, with transporter and vehicle. Not active in this preview.'
+};
+const t = {};
+Object.keys(tips).forEach((k) => { t[k] = () => this.setState({ tip: tips[k] }); });
+return {
+t: t,
+tip: s.tip || '',
+hasTip: !!s.tip,
+closeTip: () => this.setState({ tip: '' }),
+gst: gst,
+nonGst: !gst,
+posted: posted,
+draft: !posted,
+gstBg: gst ? '#17212B' : '#FFFFFF',
+gstFg: gst ? '#FFFFFF' : '#17212B',
+nonBg: gst ? '#FFFFFF' : '#17212B',
+nonFg: gst ? '#17212B' : '#FFFFFF',
+docTitle: gst ? 'Tax Invoice' : 'Bill of Supply',
+docNo: posted ? (gst ? 'INV/26-27/0418' : 'BOS/26-27/0007') : 'Number is given on posting',
+gstPct: gst ? '18%' : 'Nil',
+tax1: gst ? '3,231.90' : '0.00',
+tax2: gst ? '1,223.28' : '0.00',
+tax3: gst ? '90.00' : '0.00',
+tot1: gst ? '21,186.90' : '17,955.00',
+tot2: gst ? '8,019.28' : '6,796.00',
+tot3: gst ? '590.00' : '500.00',
+roundOff: gst ? '−0.18' : '0.00',
+grand: gst ? '29,796.00' : '25,251.00',
+after: gst ? '1,72,096.00' : '1,67,551.00',
+words: gst ? 'Rupees twenty-nine thousand seven hundred ninety-six only' : 'Rupees twenty-five thousand two hundred fifty-one only',
+reason: reason,
+err: err,
+hasErr: !!err,
+pickGst: () => { if (!posted) this.setState({ gst: true, err: '' }); },
+pickNon: () => { if (!posted) this.setState({ gst: false, err: '' }); },
+onReason: (e) => this.setState({ reason: e.target.value, err: '' }),
+post: () => {
+if (!gst && !reason.trim()) { this.setState({ err: 'Write the reason for the non-GST bill before posting.' }); return; }
+this.setState({ posted: true, err: '' });
+},
+newBill: () => this.setState({ gst: true, posted: false, reason: '', err: '' })
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Company and modules</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0E6B6B}a:hover{color:#0A4F4F}
+nav a:not([aria-current]):hover{background:rgba(255,255,255,.08) !important}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F4F6F9; color: #17212B; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums">
+
+<div style="flex: 1 0 232px; box-sizing: border-box; background: #121C2A; display: flex; flex-direction: column">
+<dc-import name="Sidebar" active="settings" hint-size="232px,640px"></dc-import>
+</div>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 20px">
+<div style="margin: -24px -28px 0">
+<dc-import name="Topbar" page="Settings" hint-size="100%,61px"></dc-import>
+</div>
+
+<div aria-label="Settings sections" style="display: flex; flex-wrap: wrap; gap: 4px 20px; border-bottom: 1px solid #D5DBE3">
+<a href="Settings.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; padding: 0 2px; border-bottom: 2px solid transparent; color: #56616C; font-weight: 500; text-decoration: none">Rules and numbering</a>
+<a href="Company.dc.html" aria-current="page" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; padding: 0 2px; border-bottom: 2px solid #0E6B6B; color: #0E6B6B; font-weight: 600; text-decoration: none">Company and modules</a>
+<a href="Team.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; padding: 0 2px; border-bottom: 2px solid transparent; color: #56616C; font-weight: 500; text-decoration: none">Members and roles</a>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; letter-spacing: -0.01em; font-weight: 600; font-size: 26px">Company and modules</h1>
+<span style="font-size: 13px; color: #56616C">What prints on your bills, and which parts of the system this company uses.</span>
+</div>
+<button type="button" onClick="{{ save }}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #0E6B6B; color: #FFFFFF; font: inherit; font-weight: 600">Save company</button>
+</div>
+
+<sc-if value="{{ saved }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="padding: 12px 14px; border-radius: 8px; background: #DDF0E3; color: #1F6B3A; font-weight: 500">Saved for this design only. In the full system a change here is written to the audit log, and bills already posted keep the details they were posted with.</div>
+</sc-if>
+
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 14px">
+<section aria-label="Company profile" style="flex: 2 1 520px; min-width: 0; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Company profile</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="co-legal" style="font-size: 12px; font-weight: 600; color: #56616C">Legal name, as on the GST certificate</label><input id="co-legal" type="text" value="{{ f.legal }}" onChange="{{ on.legal }}" style="height: 44px; box-sizing: border-box; width: 100%; padding: 0 10px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="co-trade" style="font-size: 12px; font-weight: 600; color: #56616C">Trade name, shown in the menu</label><input id="co-trade" type="text" value="{{ f.trade }}" onChange="{{ on.trade }}" style="height: 44px; box-sizing: border-box; width: 100%; padding: 0 10px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit"></div>
+<div style="display: flex; flex-direction: column; gap: 6px; grid-column: 1 / -1"><label for="co-addr" style="font-size: 12px; font-weight: 600; color: #56616C">Address</label><input id="co-addr" type="text" value="{{ f.addr }}" onChange="{{ on.addr }}" style="height: 44px; box-sizing: border-box; width: 100%; padding: 0 10px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="co-city" style="font-size: 12px; font-weight: 600; color: #56616C">City</label><input id="co-city" type="text" value="{{ f.city }}" onChange="{{ on.city }}" style="height: 44px; box-sizing: border-box; width: 100%; padding: 0 10px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="co-pin" style="font-size: 12px; font-weight: 600; color: #56616C">PIN code</label><input id="co-pin" type="text" inputmode="numeric" value="{{ f.pin }}" onChange="{{ on.pin }}" style="height: 44px; box-sizing: border-box; width: 100%; padding: 0 10px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="co-state" style="font-size: 12px; font-weight: 600; color: #56616C">State</label><select id="co-state" value="{{ f.state }}" onChange="{{ on.state }}" style="height: 44px; padding: 0 10px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit"><option value="08">Rajasthan (08) [CONFIRM]</option><option value="24">Gujarat (24)</option><option value="27">Maharashtra (27)</option><option value="07">Delhi (07)</option></select></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="co-gstin" style="font-size: 12px; font-weight: 600; color: #56616C">GSTIN</label><input id="co-gstin" type="text" value="{{ f.gstin }}" onChange="{{ on.gstin }}" disabled="{{ gstOff }}" style="height: 44px; box-sizing: border-box; width: 100%; padding: 0 10px; border: 1px solid #C9CFCB; border-radius: 8px; background: {{ gstinBg }}; color: #17212B; font: inherit"></div>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid #E2E7EE; border-radius: 8px">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">Registered under GST</span><span style="font-size: 13px; color: #56616C">{{ gstNote }}</span></div>
+<button type="button" role="switch" aria-checked="{{ gstOn }}" aria-label="Registered under GST" onClick="{{ flipGst }}" style="flex: none; width: 72px; height: 44px; border: 1px solid #17212B; border-radius: 22px; font: inherit; font-weight: 600; background: {{ gstBg }}; color: {{ gstFg }}">{{ gstText }}</button>
+</div>
+<div style="font-size: 13px; color: #56616C">The state decides whether a bill carries CGST and SGST or IGST. Your accountant confirms the GSTIN and the state code before the first bill.</div>
+</section>
+
+<section aria-label="Subscription" style="flex: 1 1 300px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Subscription</h2>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><span style="color: #56616C">Status</span><span style="padding: 4px 10px; border-radius: 12px; background: #DDF0E3; color: #1F6B3A; font-size: 12px; font-weight: 600">Active</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #56616C">Modules in use</span><span style="font-weight: 600">17 of 17</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #56616C">Members</span><span style="font-weight: 600"><a href="Team.dc.html">9 active</a></span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #E2E7EE; font-size: 13px">
+<span style="font-weight: 600">What each status allows</span>
+<div style="display: flex; gap: 10px"><span style="flex: none; width: 92px; font-weight: 600; color: #1D4E89">Trial</span><span style="color: #344054">Everything works until the trial ends.</span></div>
+<div style="display: flex; gap: 10px"><span style="flex: none; width: 92px; font-weight: 600; color: #1F6B3A">Active</span><span style="color: #344054">Everything works.</span></div>
+<div style="display: flex; gap: 10px"><span style="flex: none; width: 92px; font-weight: 600; color: #8A5A00">Payment due</span><span style="color: #344054">Everything works, with a reminder for the Owner.</span></div>
+<div style="display: flex; gap: 10px"><span style="flex: none; width: 92px; font-weight: 600; color: #344054">Read only</span><span style="color: #344054">You can see and export. Nothing can be added or changed.</span></div>
+<div style="display: flex; gap: 10px"><span style="flex: none; width: 92px; font-weight: 600; color: #8C2118">Closed</span><span style="color: #344054">Nobody can sign in to this company.</span></div>
+</div>
+<div style="margin-top: auto; font-size: 13px; color: #56616C">Only the seller's staff change the status. Your data is never deleted when the status changes.</div>
+</section>
+</div>
+
+<section aria-label="Modules" style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Modules</h2>
+<span style="font-size: 13px; color: #56616C">Set by the seller for your plan. A module that is off leaves the menu for everyone; its past records are kept.</span>
+</div>
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="5">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #56616C">{{ g.name }}</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 10px">
+<sc-for list="{{ g.items }}" as="m" hint-placeholder-count="4">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid #E2E7EE; border-radius: 8px">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-weight: 500">{{ m.name }}</span><span style="font-size: 12px; color: #56616C">{{ m.what }}</span></div>
+<span style="flex: none; padding: 3px 9px; border-radius: 12px; background: #DDF0E3; color: #1F6B3A; font-size: 12px; font-weight: 600">On</span>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1420}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const v = s.v || {};
+const def = { legal: 'Vinay Pumps India Pvt. Ltd.', trade: 'Vinay Pumps India', addr: '[YOUR ADDRESS]', city: '[YOUR CITY]', pin: '[PIN CODE]', state: '08', gstin: '[YOUR GSTIN]' };
+const f = {};
+const on = {};
+Object.keys(def).forEach((k) => {
+f[k] = v[k] === undefined ? def[k] : v[k];
+on[k] = (e) => { const next = Object.assign({}, v); next[k] = e.target.value; this.setState({ v: next, saved: false }); };
+});
+const gstOn = s.gst === undefined ? true : s.gst;
+const groups = [
+{ name: 'Trade', items: [
+{ name: 'Sales bills', what: 'Tax Invoice and Bill of Supply' },
+{ name: 'Receipts and payments', what: 'Money in from customers, out to suppliers' },
+{ name: 'Purchases', what: 'Supplier bills' },
+{ name: 'Dispatch', what: 'Challans against bills' } ] },
+{ name: 'Factory', items: [
+{ name: 'Stock', what: 'On hand, first in first out' },
+{ name: 'Production', what: 'Batches: material used, pumps made' },
+{ name: 'Maintenance', what: 'Machines, schedule, repair jobs' } ] },
+{ name: 'People and money', items: [
+{ name: 'Attendance', what: 'Shifts, hours, overtime' },
+{ name: 'Payroll', what: 'Monthly run, advances' },
+{ name: 'Daily Expenses', what: 'Petty cash with approval' },
+{ name: 'Cash and Bank', what: 'Cash book, bank accounts, day close' } ] },
+{ name: 'Control', items: [
+{ name: 'Reports', what: 'Registers and Excel export' },
+{ name: 'Settings and members', what: 'Rules, roles, month lock' } ] },
+{ name: 'Lists', items: [
+{ name: 'Customers and suppliers', what: 'Parties with GSTIN and credit terms' },
+{ name: 'Items', what: 'HSN code, GST rate, unit' },
+{ name: 'Employees', what: 'Pay type and rate' },
+{ name: 'Other lists', what: 'Units, shifts, expense heads, machines' } ] }
+];
+return {
+f: f,
+on: on,
+groups: groups,
+gstOn: gstOn,
+gstOff: !gstOn,
+gstText: gstOn ? 'On' : 'Off',
+gstBg: gstOn ? '#17212B' : '#FFFFFF',
+gstFg: gstOn ? '#FFFFFF' : '#17212B',
+gstinBg: gstOn ? '#FFFFFF' : '#F3F5F8',
+gstNote: gstOn ? 'Bills can be a Tax Invoice or a Bill of Supply.' : 'Every bill is a Bill of Supply. No GST is charged or shown.',
+flipGst: () => this.setState({ gst: !gstOn, saved: false }),
+saved: !!s.saved,
+save: () => this.setState({ saved: true })
+};
+}
+}
+</script>
+</body>
+</html>

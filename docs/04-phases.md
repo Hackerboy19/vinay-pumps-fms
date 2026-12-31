@@ -65,14 +65,20 @@ set before first-in-first-out costing and GST were added.
 - [ ] Sign-in with password for all; one-time code as well for Owner and
       Accountant. Built in the app, since Aurora brings no sign-in
       (decision 15 in `05-decisions.md`).
+      Drawn: `design/product/SignIn.dc.html` (31 December 2026).
 - [ ] The database module in `src/lib/db/`: one transaction per request that
       becomes `authenticated` and sets the user and the company.
 - [ ] After sign-in, choose the company (skipped when the person has one).
+      Drawn: `design/product/ChooseCompany.dc.html`, and the company switcher
+      at the top of the side menu.
 - [ ] Setup screens: company profile, members and roles, settings, number series
       (with starting numbers), financial years, lock and unlock month.
+      Drawn: `Company.dc.html`, `Team.dc.html` and `Settings.dc.html` in
+      `design/product/`.
 - [ ] Mock-ups for the Owner. Drawn, in `design/preview/`: Dashboard, Invoice
       form, Daily Expenses, Stock on hand, Production batch, Attendance, and the
-      receipt form inside Cash and Bank. Still to draw: Payroll run. Still to
+      receipt form inside Cash and Bank. Payroll run drawn on 31 December 2026
+      in `design/product/`, which is version 2 of every screen. Still to
       get: the Owner's sign-off.
 - [ ] Collect from the factory: one real invoice, purchase bill, challan and
       salary sheet. Check every field on them has a home in the schema.

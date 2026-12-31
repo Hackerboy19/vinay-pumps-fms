@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stock on hand</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0E6B6B}a:hover{color:#0A4F4F}
+nav a:not([aria-current]):hover{background:rgba(255,255,255,.08) !important}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{padding:9px 10px;border-bottom:1px solid #E2E7EE;text-align:left;font-weight:400;vertical-align:top}
+.t thead th{font-size:12px;font-weight:600;color:#475467;background:#F3F5F8;border-bottom:0}
+.t thead th:first-child{border-radius:8px 0 0 8px}.t thead th:last-child{border-radius:0 8px 8px 0}
+.t tbody tr:hover th,.t tbody tr:hover td{background:#FAFBFD}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.t tfoot th,.t tfoot td{border-top:1px solid #E2E7EE;border-bottom:0;font-weight:600}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F4F6F9; color: #17212B; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums">
+
+<div style="flex: 1 0 232px; box-sizing: border-box; background: #121C2A; display: flex; flex-direction: column">
+<dc-import name="Sidebar" active="stock" hint-size="232px,640px"></dc-import>
+</div>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 20px">
+<div style="margin: -24px -28px 0">
+<dc-import name="Topbar" page="Stock" hint-size="100%,61px"></dc-import>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<h1 style="margin: 0; letter-spacing: -0.01em; font-weight: 600; font-size: 26px; flex: 1 1 200px">Stock on hand</h1>
+<button type="button" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit" onClick="{{ t.ledger }}">Stock ledger</button>
+<button type="button" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit" onClick="{{ t.exp }}">Export</button>
+<button type="button" style="height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #0E6B6B; color: #FFFFFF; font: inherit; font-weight: 600" onClick="{{ t.adjust }}">New stock adjustment</button>
+</div>
+
+<section aria-label="Stock summary" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 14px">
+<div style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; font-weight: 600; color: #56616C">Total stock value</div>
+<div style="letter-spacing: -0.01em; font-weight: 600; font-size: 22px">₹{{ vAll }}</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; font-weight: 600; color: #56616C">Raw material and packing</div>
+<div style="letter-spacing: -0.01em; font-weight: 600; font-size: 22px">₹{{ vRaw }}</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; font-weight: 600; color: #56616C">Finished goods</div>
+<div style="letter-spacing: -0.01em; font-weight: 600; font-size: 22px">₹{{ vFin }}</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; font-weight: 600; color: #56616C">Low or out of stock</div>
+<div style="letter-spacing: -0.01em; font-weight: 600; font-size: 22px; color: #A52A1F">{{ nLow }} items</div>
+</div>
+</section>
+
+<section aria-label="Items in stock" style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px">
+<div role="group" aria-label="Show" style="flex: 999 1 420px; display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ filters }}" as="f" hint-placeholder-count="5">
+<button type="button" onClick="{{ f.pick }}" aria-pressed="{{ f.on }}" style="height: 44px; padding: 0 14px; border: 1px solid #17212B; border-radius: 22px; font: inherit; font-weight: 500; background: {{ f.bg }}; color: {{ f.fg }}">{{ f.label }}</button>
+</sc-for>
+</div>
+<div style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 6px">
+<label for="st-q" style="font-size: 12px; font-weight: 600; color: #56616C">Find an item</label>
+<input id="st-q" type="text" value="{{ q }}" onChange="{{ onQ }}" placeholder="Type a name" style="height: 44px; box-sizing: border-box; padding: 0 10px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit">
+</div>
+</div>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 760px">
+<thead><tr><th scope="col" style="width: 26%">Item</th><th scope="col" style="width: 14%">Type</th><th scope="col" style="width: 14%">Kept at</th><th scope="col" style="width: 12%; text-align: right">On hand</th><th scope="col" style="width: 12%; text-align: right">Reorder at</th><th scope="col" style="width: 12%; text-align: right">Value ₹</th><th scope="col" style="width: 10%">Status</th></tr></thead>
+<tbody>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="10">
+<tr><th scope="row" style="font-weight: 500">{{ r.name }}</th><td>{{ r.type }}</td><td>{{ r.loc }}</td><td style="text-align: right; font-weight: 600">{{ r.qty }}</td><td style="text-align: right">{{ r.re }}</td><td style="text-align: right">{{ r.val }}</td><td><span style="display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; white-space: nowrap; background: {{ r.bg }}; color: {{ r.fg }}">{{ r.status }}</span></td></tr>
+</sc-for>
+</tbody>
+<tfoot><tr><th scope="row">{{ shownLabel }}</th><td><br></td><td><br></td><td><br></td><td><br></td><td style="text-align: right">{{ vShown }}</td><td><br></td></tr></tfoot>
+</table>
+</div>
+</section>
+
+<section aria-label="Lots in stock" style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 10px; min-width: 0">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Lots in stock: Monoblock pump 1 HP</h2>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 640px">
+<thead><tr><th scope="col" style="width: 22%">Lot came from</th><th scope="col" style="width: 16%">Received on</th><th scope="col" style="width: 14%; text-align: right">Received</th><th scope="col" style="width: 14%; text-align: right">Left</th><th scope="col" style="width: 17%; text-align: right">Cost per pump ₹</th><th scope="col" style="width: 17%; text-align: right">Value ₹</th></tr></thead>
+<tbody>
+<tr><th scope="row">BAT/26-27/0205</th><td>18-12-2026</td><td style="text-align: right">40 Nos</td><td style="text-align: right">20 Nos</td><td style="text-align: right">2,400.0000</td><td style="text-align: right">48,000.00</td></tr>
+<tr><th scope="row"><a href="Production.dc.html">BAT/26-27/0212</a></th><td>26-12-2026</td><td style="text-align: right">44 Nos</td><td style="text-align: right">44 Nos</td><td style="text-align: right">2,647.0909</td><td style="text-align: right">1,16,472.00</td></tr>
+</tbody>
+<tfoot><tr><th scope="row">Total</th><td><br></td><td><br></td><td style="text-align: right">64 Nos</td><td><br></td><td style="text-align: right">1,64,472.00</td></tr></tfoot>
+</table>
+</div>
+<div style="font-size: 13px; color: #56616C">A sale takes from the oldest lot first (first in, first out). The 6 pumps on today's draft bill will leave stock at ₹2,400.0000 each. Stock can never go below zero.</div>
+</section>
+
+<sc-if value="{{ hasTip }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: sticky; bottom: 16px; align-self: center; box-sizing: border-box; max-width: 100%; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 16px; border-radius: 8px; background: #17212B; color: #FFFFFF">
+<span>{{ tip }}</span>
+<button type="button" onClick="{{ closeTip }}" style="height: 44px; padding: 0 14px; border: 1px solid #7E8B97; border-radius: 8px; background: #17212B; color: #FFFFFF; font: inherit; font-weight: 600">OK</button>
+</div>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1220}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const filter = s.filter || 'all';
+const q = s.q || '';
+const items = [
+{ name: 'Copper winding wire', type: 'Raw material', loc: 'Main store', qty: '18.000 Kg', re: '40.000 Kg', val: 15156, st: 'low' },
+{ name: 'Bearing 6204', type: 'Raw material', loc: 'Main store', qty: '60 Nos', re: '150 Nos', val: 4680, st: 'low' },
+{ name: 'CI casting, 1 HP body', type: 'Raw material', loc: 'Main store', qty: '210.000 Kg', re: '250.000 Kg', val: 19320, st: 'low' },
+{ name: 'Stamping set, 1 HP', type: 'Raw material', loc: 'Main store', qty: '320 Set', re: '100 Set', val: 131200, st: 'ok' },
+{ name: 'Shaft EN8, 1 HP', type: 'Raw material', loc: 'Main store', qty: '280 Nos', re: '100 Nos', val: 51800, st: 'ok' },
+{ name: 'Mechanical seal, 1 HP', type: 'Raw material', loc: 'Main store', qty: '190 Nos', re: '80 Nos', val: 18240, st: 'ok' },
+{ name: 'Packing carton, large', type: 'Packing', loc: 'Packing area', qty: '45 Nos', re: '50 Nos', val: 1710, st: 'low' },
+{ name: 'Monoblock pump 1 HP', type: 'Finished goods', loc: 'Finished store', qty: '64 Nos', re: '20 Nos', val: 164472, st: 'ok' },
+{ name: 'Openwell pump 1.5 HP', type: 'Finished goods', loc: 'Finished store', qty: '14 Nos', re: '10 Nos', val: 72100, st: 'ok' },
+{ name: 'Submersible pump 1 HP', type: 'Finished goods', loc: 'Finished store', qty: '0 Nos', re: '10 Nos', val: 0, st: 'out' }
+];
+const fmt = (n) => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const tests = {
+all: () => true,
+raw: (i) => i.type === 'Raw material',
+pack: (i) => i.type === 'Packing',
+fin: (i) => i.type === 'Finished goods',
+low: (i) => i.st !== 'ok'
+};
+const sum = (list) => list.reduce((t, i) => t + i.val, 0);
+const looks = {
+ok: { status: 'In stock', bg: '#DDF0E3', fg: '#1F6B3A' },
+low: { status: 'Low', bg: '#FDF0D5', fg: '#8A5A00' },
+out: { status: 'Out of stock', bg: '#F9DEDB', fg: '#A52A1F' }
+};
+const needle = q.trim().toLowerCase();
+const shown = items.filter(tests[filter]).filter((i) => !needle || i.name.toLowerCase().indexOf(needle) !== -1);
+const rows = shown.map((i) => ({ name: i.name, type: i.type, loc: i.loc, qty: i.qty, re: i.re, val: fmt(i.val), status: looks[i.st].status, bg: looks[i.st].bg, fg: looks[i.st].fg }));
+const names = [['all', 'All'], ['raw', 'Raw material'], ['pack', 'Packing'], ['fin', 'Finished goods'], ['low', 'Low or out']];
+const filters = names.map((n) => ({
+label: n[1] + ' (' + items.filter(tests[n[0]]).length + ')',
+on: filter === n[0],
+bg: filter === n[0] ? '#17212B' : '#FFFFFF',
+fg: filter === n[0] ? '#FFFFFF' : '#17212B',
+pick: () => this.setState({ filter: n[0] })
+}));
+const tips = {
+ledger: 'Stock ledger: every movement of an item, in and out, with the document behind it. Not active in this preview.',
+exp: 'Export: downloads this list as an Excel file. Not active in this preview.',
+adjust: 'New stock adjustment: corrects stock after a physical count, with a reason and an approval. Not active in this preview.'
+};
+const t = {};
+Object.keys(tips).forEach((k) => { t[k] = () => this.setState({ tip: tips[k] }); });
+return {
+t: t,
+tip: s.tip || '',
+hasTip: !!s.tip,
+closeTip: () => this.setState({ tip: '' }),
+rows: rows,
+filters: filters,
+q: q,
+onQ: (e) => this.setState({ q: e.target.value }),
+vAll: fmt(sum(items)),
+vRaw: fmt(sum(items.filter((i) => i.type !== 'Finished goods'))),
+vFin: fmt(sum(items.filter(tests.fin))),
+nLow: items.filter(tests.low).length,
+vShown: fmt(sum(shown)),
+shownLabel: shown.length + ' of ' + items.length + ' items shown'
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,304 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-31T06:10:11Z"
+  },
+  "title": "Factory Management System: product screens",
+  "launch": {
+    "view": "canvas",
+    "page": "new"
+  },
+  "pages": [
+    {
+      "id": "new",
+      "name": "New in version 2"
+    },
+    {
+      "id": "factory",
+      "name": "Factory screens"
+    },
+    {
+      "id": "parts",
+      "name": "Shared parts"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1360,
+      "h": 1220,
+      "title": "1. Dashboard",
+      "page": "factory",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Invoice.dc.html": {
+      "x": 1440,
+      "y": 0,
+      "w": 1360,
+      "h": 1100,
+      "title": "2. Sales invoice",
+      "page": "factory",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Expenses.dc.html": {
+      "x": 2880,
+      "y": 0,
+      "w": 1360,
+      "h": 1160,
+      "title": "3. Daily Expenses",
+      "page": "factory",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Stock.dc.html": {
+      "x": 0,
+      "y": 1340,
+      "w": 1360,
+      "h": 1220,
+      "title": "4. Stock on hand",
+      "page": "factory",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Production.dc.html": {
+      "x": 1440,
+      "y": 1340,
+      "w": 1360,
+      "h": 920,
+      "title": "5. Production batch",
+      "page": "factory",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Attendance.dc.html": {
+      "x": 2880,
+      "y": 1340,
+      "w": 1360,
+      "h": 1144,
+      "title": "6. Attendance",
+      "page": "factory",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Purchases.dc.html": {
+      "x": 0,
+      "y": 2680,
+      "w": 1360,
+      "h": 1000,
+      "title": "7. Purchases",
+      "page": "factory",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Maintenance.dc.html": {
+      "x": 1440,
+      "y": 2680,
+      "w": 1360,
+      "h": 1120,
+      "title": "8. Maintenance",
+      "page": "factory",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "CashBank.dc.html": {
+      "x": 2880,
+      "y": 2680,
+      "w": 1360,
+      "h": 1000,
+      "title": "9. Cash and Bank",
+      "page": "factory",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Reports.dc.html": {
+      "x": 0,
+      "y": 3920,
+      "w": 1360,
+      "h": 820,
+      "title": "10. Reports",
+      "page": "factory",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Settings.dc.html": {
+      "x": 1440,
+      "y": 3920,
+      "w": 1360,
+      "h": 1384,
+      "title": "11. Settings",
+      "page": "factory",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Sidebar.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 232,
+      "h": 760,
+      "title": "Side menu",
+      "page": "parts",
+      "is_interactive": true
+    },
+    "Topbar.dc.html": {
+      "x": 312,
+      "y": 0,
+      "w": 1128,
+      "h": 61,
+      "title": "Top bar",
+      "page": "parts",
+      "is_interactive": true
+    },
+    "SignIn.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1360,
+      "h": 820,
+      "title": "1. Sign in",
+      "page": "new",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ChooseCompany.dc.html": {
+      "x": 1440,
+      "y": 0,
+      "w": 1360,
+      "h": 820,
+      "title": "2. Choose a company",
+      "page": "new",
+      "is_interactive": true,
+      "expand": "fill"
+    },
+    "Team.dc.html": {
+      "x": 0,
+      "y": 1440,
+      "w": 1360,
+      "h": 2040,
+      "title": "5. Members and roles",
+      "page": "new",
+      "is_interactive": true,
+      "expand": "fill"
+    },
+    "Company.dc.html": {
+      "x": 1440,
+      "y": 1440,
+      "w": 1360,
+      "h": 1420,
+      "title": "6. Company and modules",
+      "page": "new",
+      "is_interactive": true,
+      "expand": "fill"
+    },
+    "Payroll.dc.html": {
+      "x": 2880,
+      "y": 1440,
+      "w": 1360,
+      "h": 1340,
+      "title": "7. Payroll run",
+      "page": "new",
+      "is_interactive": true,
+      "expand": "fill"
+    },
+    "Console.dc.html": {
+      "x": 2880,
+      "y": 0,
+      "w": 1360,
+      "h": 940,
+      "title": "3. Seller console: companies",
+      "page": "new",
+      "is_interactive": true,
+      "expand": "fill"
+    },
+    "ConsoleMenu.dc.html": {
+      "x": 740,
+      "y": 160,
+      "w": 232,
+      "h": 300,
+      "title": "Seller console menu",
+      "page": "parts",
+      "is_interactive": true
+    },
+    "NewCompany.dc.html": {
+      "x": 4320,
+      "y": 0,
+      "w": 1360,
+      "h": 1300,
+      "title": "4. Seller console: new company",
+      "page": "new",
+      "is_interactive": true,
+      "expand": "fill"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Invoice.dc.html",
+    "Expenses.dc.html",
+    "Stock.dc.html",
+    "Production.dc.html",
+    "Attendance.dc.html",
+    "Purchases.dc.html",
+    "Maintenance.dc.html",
+    "CashBank.dc.html",
+    "Reports.dc.html",
+    "Settings.dc.html",
+    "Sidebar.dc.html",
+    "Topbar.dc.html",
+    "SignIn.dc.html",
+    "ChooseCompany.dc.html",
+    "Team.dc.html",
+    "Company.dc.html",
+    "Payroll.dc.html",
+    "Console.dc.html",
+    "ConsoleMenu.dc.html",
+    "NewCompany.dc.html"
+  ],
+  "notes": {
+    "factoryheading": {
+      "x": 0,
+      "y": -300,
+      "text": "Factory screens: the eleven sections inside a company",
+      "kind": "title1",
+      "maxW": 4240,
+      "page": "factory"
+    },
+    "factoryhowto": {
+      "x": -420,
+      "y": 0,
+      "w": 340,
+      "size": "m",
+      "fill": "teal",
+      "page": "factory",
+      "text": "Design with sample data. Nothing here is live.\n\nPress Play on a screen to use it. Every menu item opens a screen. Each button either works on the sample data or says what it does in the full system. Nothing is saved."
+    },
+    "partsnote": {
+      "x": 312,
+      "y": 160,
+      "w": 340,
+      "size": "m",
+      "fill": "gray",
+      "page": "parts",
+      "text": "The side menu and the top bar are shared. Every screen inside a company uses these two, so a change made here shows on all of them."
+    },
+    "newheading": {
+      "x": 0,
+      "y": -300,
+      "text": "New in version 2: many companies, sign-in, seller console, payroll",
+      "kind": "title1",
+      "maxW": 5680,
+      "page": "new"
+    },
+    "newhowto": {
+      "x": -420,
+      "y": 0,
+      "w": 340,
+      "size": "m",
+      "fill": "teal",
+      "page": "new",
+      "text": "Version 2, 31 December 2026. Sample data. Nothing here is live.\n\nNew screens: sign in, choose a company, seller console, new company, members and roles, company and modules, payroll run.\n\nChanged on every factory screen: the company switcher at the top of the side menu, and language, members and switch company in the top bar.\n\nPress Play on Sign in to walk through it."
+    }
+  },
+  "designSystems": []
+}

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daily Expenses</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0E6B6B}a:hover{color:#0A4F4F}
+nav a:not([aria-current]):hover{background:rgba(255,255,255,.08) !important}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{padding:9px 10px;border-bottom:1px solid #E2E7EE;text-align:left;font-weight:400;vertical-align:top}
+.t thead th{font-size:12px;font-weight:600;color:#475467;background:#F3F5F8;border-bottom:0}
+.t thead th:first-child{border-radius:8px 0 0 8px}.t thead th:last-child{border-radius:0 8px 8px 0}
+.t tbody tr:hover th,.t tbody tr:hover td{background:#FAFBFD}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.t tfoot th,.t tfoot td{border-top:1px solid #E2E7EE;border-bottom:0;font-weight:600}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F4F6F9; color: #17212B; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums">
+
+<div style="flex: 1 0 232px; box-sizing: border-box; background: #121C2A; display: flex; flex-direction: column">
+<dc-import name="Sidebar" active="expenses" hint-size="232px,640px"></dc-import>
+</div>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 20px">
+<div style="margin: -24px -28px 0">
+<dc-import name="Topbar" page="Daily Expenses" hint-size="100%,61px"></dc-import>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<h1 style="margin: 0; letter-spacing: -0.01em; font-weight: 600; font-size: 26px">Daily Expenses</h1>
+<div style="flex: 1 1 240px; display: flex; align-items: center; gap: 6px">
+<button type="button" aria-label="Previous day" onClick="{{ t.day }}" style="width: 44px; height: 44px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"></path></svg></button>
+<div style="padding: 0 8px; font-weight: 600">Sat, 26-12-2026</div>
+<button type="button" aria-label="Next day" onClick="{{ t.day }}" style="width: 44px; height: 44px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"></path></svg></button>
+</div>
+<button type="button" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit" onClick="{{ t.month }}">Month view</button>
+<button type="button" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit" onClick="{{ t.recurring }}">Recurring</button>
+<button type="button" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit" onClick="{{ t.exp }}">Export</button>
+<button type="button" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit" onClick="{{ t.print }}">Print day sheet</button>
+</div>
+
+<section aria-label="Day summary" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 14px">
+<div style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; font-weight: 600; color: #56616C">Entered today</div>
+<div style="letter-spacing: -0.01em; font-weight: 600; font-size: 22px">₹{{ total }}</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; font-weight: 600; color: #56616C">Paid in cash</div>
+<div style="letter-spacing: -0.01em; font-weight: 600; font-size: 22px">₹{{ cash }}</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; font-weight: 600; color: #56616C">Paid by bank and UPI</div>
+<div style="letter-spacing: -0.01em; font-weight: 600; font-size: 22px">₹{{ bank }}</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; font-weight: 600; color: #56616C">Waiting for approval</div>
+<div style="letter-spacing: -0.01em; font-weight: 600; font-size: 22px; color: #8A5A00">₹{{ waitAmt }}</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; font-weight: 600; color: #56616C">This month</div>
+<div style="letter-spacing: -0.01em; font-weight: 600; font-size: 22px">₹{{ month }}</div>
+</div>
+</section>
+
+<section aria-label="Quick add" style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Quick add</h2>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px">
+<div style="flex: 1 1 170px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<label for="ex-cat" style="font-size: 12px; font-weight: 600; color: #56616C">Category</label>
+<select id="ex-cat" value="{{ fCat }}" onChange="{{ onCat }}" style="height: 44px; padding: 0 10px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit"><option value="Electricity">Electricity</option><option value="Transport">Transport</option><option value="Fuel">Fuel</option><option value="Packing">Packing</option><option value="Office">Office</option><option value="Tea/Refreshment">Tea/Refreshment</option><option value="Telephone/Internet">Telephone/Internet</option><option value="Loading/Unloading">Loading/Unloading</option><option value="Maintenance">Maintenance</option><option value="Other">Other</option></select>
+</div>
+<div style="flex: 2 1 230px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<label for="ex-to" style="font-size: 12px; font-weight: 600; color: #56616C">Paid to, or what for</label>
+<input id="ex-to" type="text" value="{{ fTo }}" onChange="{{ onTo }}" placeholder="Example: Auto fare to bank" style="height: 44px; box-sizing: border-box; padding: 0 10px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit">
+</div>
+<div style="flex: 1 1 120px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<label for="ex-amt" style="font-size: 12px; font-weight: 600; color: #56616C">Amount ₹</label>
+<input id="ex-amt" type="text" value="{{ fAmt }}" onChange="{{ onAmt }}" placeholder="0.00" style="height: 44px; box-sizing: border-box; padding: 0 10px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit; text-align: right">
+</div>
+<div style="flex: 1 1 120px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<label for="ex-mode" style="font-size: 12px; font-weight: 600; color: #56616C">Paid by</label>
+<select id="ex-mode" value="{{ fMode }}" onChange="{{ onMode }}" style="height: 44px; padding: 0 10px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Bank">Bank</option><option value="Cheque">Cheque</option></select>
+</div>
+<button type="button" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit" onClick="{{ t.attach }}">Attach bill photo</button>
+<button type="button" onClick="{{ add }}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #0E6B6B; color: #FFFFFF; font: inherit; font-weight: 600">Add expense</button>
+</div>
+<sc-if value="{{ hasAddErr }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="color: #A52A1F; font-weight: 500">{{ addErr }}</div>
+</sc-if>
+<div style="font-size: 13px; color: #56616C">An expense above ₹5,000 waits for the owner's approval before it is paid. Cash paid to one person above ₹10,000 in a day is flagged. Both limits are settings.</div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px">
+
+<section aria-label="Expenses of the day" style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Expenses of the day</h2>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 640px">
+<thead><tr><th scope="col" style="width: 18%">Voucher</th><th scope="col" style="width: 19%">Category</th><th scope="col" style="width: 26%">Paid to, or what for</th><th scope="col" style="width: 10%; white-space: nowrap">Paid by</th><th scope="col" style="width: 12%; text-align: right">Amount ₹</th><th scope="col" style="width: 15%">Status</th></tr></thead>
+<tbody>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+<tr><th scope="row" style="white-space: nowrap">{{ r.no }}</th><td>{{ r.cat }}</td><td><div style="display: flex; flex-direction: column; gap: 2px"><span>{{ r.to }}</span><sc-if value="{{ r.flag }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #A52A1F; font-weight: 600">Cash above the daily limit</span></sc-if></div></td><td>{{ r.mode }}</td><td style="text-align: right">{{ r.amt }}</td><td><span style="display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; white-space: nowrap; background: {{ r.bg }}; color: {{ r.fg }}">{{ r.status }}</span></td></tr>
+</sc-for>
+</tbody>
+<tfoot><tr><th scope="row">Day total</th><td><br></td><td><br></td><td><br></td><td style="text-align: right">{{ total }}</td><td><br></td></tr></tfoot>
+</table>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<button type="button" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit" onClick="{{ t.approve }}">Send for approval ({{ waitCount }})</button>
+<button type="button" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit" onClick="{{ t.cancel }}">Cancel a voucher</button>
+</div>
+</section>
+
+<div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 14px">
+<section aria-label="Split by category" style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Split by category</h2>
+<sc-for list="{{ split }}" as="c" hint-placeholder-count="6">
+<div style="display: flex; flex-direction: column; gap: 5px">
+<div style="display: flex; justify-content: space-between; gap: 12px"><span>{{ c.name }}</span><span style="font-weight: 600">{{ c.amt }}</span></div>
+<div style="height: 8px; border-radius: 4px; background: #E7EAE8"><div style="height: 8px; border-radius: 4px; background: #0E6B6B; width: {{ c.w }}"></div></div>
+</div>
+</sc-for>
+</section>
+<section aria-label="Cash in hand" style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Cash in hand</h2>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span>Opening cash</span><span>42,500.00</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span>Cash expenses</span><span>−{{ cash }}</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid #E2E7EE"><span style="font-weight: 600">Should be in the box</span><span style="font-weight: 600">₹{{ expected }}</span></div>
+<button type="button" onClick="{{ toggleClose }}" aria-expanded="{{ closing }}" style="height: 44px; padding: 0 14px; border: 1px solid #17212B; border-radius: 8px; background: #17212B; color: #FFFFFF; font: inherit; font-weight: 600">Close day and count cash</button>
+<sc-if value="{{ closing }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="ex-count" style="font-size: 12px; font-weight: 600; color: #56616C">Cash counted ₹</label>
+<input id="ex-count" type="text" value="{{ counted }}" onChange="{{ onCount }}" placeholder="0.00" style="height: 44px; box-sizing: border-box; padding: 0 10px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit; text-align: right">
+<div role="status" style="font-weight: 500; color: {{ diffColor }}">{{ diffText }}</div>
+</div>
+</sc-if>
+</section>
+</div>
+
+</div>
+<sc-if value="{{ hasTip }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: sticky; bottom: 16px; align-self: center; box-sizing: border-box; max-width: 100%; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 16px; border-radius: 8px; background: #17212B; color: #FFFFFF">
+<span>{{ tip }}</span>
+<button type="button" onClick="{{ closeTip }}" style="height: 44px; padding: 0 14px; border: 1px solid #7E8B97; border-radius: 8px; background: #17212B; color: #FFFFFF; font: inherit; font-weight: 600">OK</button>
+</div>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1160}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const base = [
+{ no: 'EXP/26-27/0611', cat: 'Tea/Refreshment', to: 'Tea stall, staff tea', mode: 'Cash', amt: 350 },
+{ no: 'EXP/26-27/0612', cat: 'Fuel', to: 'Diesel for generator', mode: 'UPI', amt: 2400 },
+{ no: 'EXP/26-27/0613', cat: 'Transport', to: 'Tempo to transporter', mode: 'Cash', amt: 1800 },
+{ no: 'EXP/26-27/0614', cat: 'Packing', to: 'Strapping roll and tape', mode: 'Cash', amt: 1250 },
+{ no: 'EXP/26-27/0615', cat: 'Loading/Unloading', to: 'Casual labour, 2 persons', mode: 'Cash', amt: 900 },
+{ no: 'EXP/26-27/0616', cat: 'Maintenance', to: 'Motor rewinding, lathe 2', mode: 'Bank', amt: 6500 }
+];
+const added = s.added || [];
+const all = base.concat(added);
+const fCat = s.fCat || 'Transport';
+const fTo = s.fTo || '';
+const fAmt = s.fAmt || '';
+const fMode = s.fMode || 'Cash';
+const counted = s.counted || '';
+const addErr = s.addErr || '';
+const fmt = (n) => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const num = (t) => parseFloat(String(t).replace(/,/g, ''));
+const approveAbove = 5000;
+let total = 0, cash = 0, bank = 0, waitAmt = 0, waitCount = 0;
+const byCat = {};
+const rows = all.map((r) => {
+const wait = r.amt > approveAbove;
+const cashCap = r.cat === 'Transport' ? 35000 : 10000;
+total += r.amt;
+if (wait) { waitAmt += r.amt; waitCount += 1; } else if (r.mode === 'Cash') { cash += r.amt; } else { bank += r.amt; }
+byCat[r.cat] = (byCat[r.cat] || 0) + r.amt;
+return { no: r.no, cat: r.cat, to: r.to, mode: r.mode, amt: fmt(r.amt), flag: r.mode === 'Cash' && r.amt > cashCap, status: wait ? 'To approve' : 'Posted', bg: wait ? '#FDF0D5' : '#DCE8F7', fg: wait ? '#8A5A00' : '#1D4E89' };
+});
+const cats = Object.keys(byCat).map((k) => ({ name: k, amt: byCat[k] })).sort((a, b) => b.amt - a.amt);
+const top = cats.length ? cats[0].amt : 1;
+const split = cats.map((c) => ({ name: c.name, amt: fmt(c.amt), w: Math.max(4, Math.round(c.amt / top * 100)) + '%' }));
+const expected = 42500 - cash;
+const countedNum = num(counted);
+const hasCount = counted !== '' && !isNaN(countedNum);
+const diff = hasCount ? Math.round((countedNum - expected) * 100) / 100 : 0;
+let diffText = 'Enter the cash you counted.';
+let diffColor = '#56616C';
+if (hasCount && diff === 0) { diffText = 'Cash matches. The day can be closed.'; diffColor = '#1F6B3A'; }
+if (hasCount && diff < 0) { diffText = 'Short by ₹' + fmt(-diff) + '. A reason is needed to close the day.'; diffColor = '#A52A1F'; }
+if (hasCount && diff > 0) { diffText = 'Excess of ₹' + fmt(diff) + '. A reason is needed to close the day.'; diffColor = '#A52A1F'; }
+const tips = {
+day: 'Day arrows: move to another day. A closed day can be opened to look at, but not changed. Not active in this preview.',
+month: 'Month view: one line per day with totals by category. Not active in this preview.',
+recurring: 'Recurring: expenses that repeat, such as rent or internet, are suggested on their day. Not active in this preview.',
+exp: 'Export: downloads the list as an Excel file. Not active in this preview.',
+print: 'Print day sheet: prints the vouchers of the day with totals and a signature line. Not active in this preview.',
+attach: 'Attach bill photo: add a photo or PDF of the bill from the phone or the computer. Not active in this preview.',
+approve: 'Send for approval: the owner sees the waiting vouchers and approves or rejects each one. Not active in this preview.',
+cancel: 'Cancel a voucher: needs a reason and makes a reversing entry. Nothing is ever deleted. Not active in this preview.'
+};
+const t = {};
+Object.keys(tips).forEach((k) => { t[k] = () => this.setState({ tip: tips[k] }); });
+return {
+t: t,
+tip: s.tip || '',
+hasTip: !!s.tip,
+closeTip: () => this.setState({ tip: '' }),
+rows: rows,
+split: split,
+total: fmt(total),
+cash: fmt(cash),
+bank: fmt(bank),
+waitAmt: fmt(waitAmt),
+waitCount: waitCount,
+month: fmt(99600 + total),
+expected: fmt(expected),
+fCat: fCat,
+fTo: fTo,
+fAmt: fAmt,
+fMode: fMode,
+counted: counted,
+addErr: addErr,
+hasAddErr: !!addErr,
+closing: !!s.closing,
+diffText: diffText,
+diffColor: diffColor,
+onCat: (e) => this.setState({ fCat: e.target.value }),
+onTo: (e) => this.setState({ fTo: e.target.value, addErr: '' }),
+onAmt: (e) => this.setState({ fAmt: e.target.value, addErr: '' }),
+onMode: (e) => this.setState({ fMode: e.target.value }),
+onCount: (e) => this.setState({ counted: e.target.value }),
+toggleClose: () => this.setState({ closing: !s.closing }),
+add: () => {
+const amt = Math.round(num(fAmt) * 100) / 100;
+if (!fTo.trim()) { this.setState({ addErr: 'Write who was paid, or what the expense was for.' }); return; }
+if (!(amt > 0)) { this.setState({ addErr: 'Enter an amount above zero.' }); return; }
+const no = 'EXP/26-27/' + String(617 + added.length).padStart(4, '0');
+this.setState({ added: added.concat([{ no: no, cat: fCat, to: fTo.trim(), mode: fMode, amt: amt }]), fTo: '', fAmt: '', addErr: '' });
+}
+};
+}
+}
+</script>
+</body>
+</html>

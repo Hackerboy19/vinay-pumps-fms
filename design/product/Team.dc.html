@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Members and roles</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0E6B6B}a:hover{color:#0A4F4F}
+nav a:not([aria-current]):hover{background:rgba(255,255,255,.08) !important}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{padding:9px 10px;border-bottom:1px solid #E2E7EE;text-align:left;font-weight:400;vertical-align:middle}
+.t thead th{font-size:12px;font-weight:600;color:#475467;background:#F3F5F8;border-bottom:0}
+.t thead th:first-child{border-radius:8px 0 0 8px}.t thead th:last-child{border-radius:0 8px 8px 0}
+.t tbody tr:hover th,.t tbody tr:hover td{background:#FAFBFD}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F4F6F9; color: #17212B; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums">
+
+<div style="flex: 1 0 232px; box-sizing: border-box; background: #121C2A; display: flex; flex-direction: column">
+<dc-import name="Sidebar" active="settings" hint-size="232px,640px"></dc-import>
+</div>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 20px">
+<div style="margin: -24px -28px 0">
+<dc-import name="Topbar" page="Settings" hint-size="100%,61px"></dc-import>
+</div>
+
+<div aria-label="Settings sections" style="display: flex; flex-wrap: wrap; gap: 4px 20px; border-bottom: 1px solid #D5DBE3">
+<a href="Settings.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; padding: 0 2px; border-bottom: 2px solid transparent; color: #56616C; font-weight: 500; text-decoration: none">Rules and numbering</a>
+<a href="Company.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; padding: 0 2px; border-bottom: 2px solid transparent; color: #56616C; font-weight: 500; text-decoration: none">Company and modules</a>
+<a href="Team.dc.html" aria-current="page" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; padding: 0 2px; border-bottom: 2px solid #0E6B6B; color: #0E6B6B; font-weight: 600; text-decoration: none">Members and roles</a>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; letter-spacing: -0.01em; font-weight: 600; font-size: 26px">Members and roles</h1>
+<span style="font-size: 13px; color: #56616C">The people who can sign in to Vinay Pumps India, and what each can do here.</span>
+</div>
+<button type="button" onClick="{{ t.audit }}" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit">Sign-in history</button>
+<button type="button" onClick="{{ openInvite }}" aria-expanded="{{ inviting }}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #0E6B6B; color: #FFFFFF; font: inherit; font-weight: 600">Invite member</button>
+</div>
+
+<sc-if value="{{ inviting }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Invite a member" style="background: #FFFFFF; border: 1px solid #0E6B6B; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Invite a member</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="tm-name" style="font-size: 12px; font-weight: 600; color: #56616C">Name</label><input id="tm-name" type="text" value="{{ inv.name }}" onChange="{{ inv.setName }}" style="height: 44px; box-sizing: border-box; width: 100%; padding: 0 10px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="tm-id" style="font-size: 12px; font-weight: 600; color: #56616C">Phone number or email</label><input id="tm-id" type="text" value="{{ inv.id }}" onChange="{{ inv.setId }}" style="height: 44px; box-sizing: border-box; width: 100%; padding: 0 10px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="tm-role" style="font-size: 12px; font-weight: 600; color: #56616C">Role in this company</label><select id="tm-role" value="{{ inv.role }}" onChange="{{ inv.setRole }}" style="height: 44px; padding: 0 10px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit"><option value="accountant">Accountant</option><option value="sales">Sales and dispatch</option><option value="store">Store keeper</option><option value="production">Production supervisor</option><option value="hr">HR and timekeeper</option><option value="viewer">Viewer</option></select></div>
+</div>
+<sc-if value="{{ invErr }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="padding: 10px 12px; border-radius: 8px; background: #F9DEDB; color: #8C2118; font-weight: 500">Enter a name, and a phone number or email.</div>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<button type="button" onClick="{{ sendInvite }}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #0E6B6B; color: #FFFFFF; font: inherit; font-weight: 600">Send invite</button>
+<button type="button" onClick="{{ closeInvite }}" style="height: 44px; padding: 0 14px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit">Cancel</button>
+<span style="flex: 1 1 260px; font-size: 13px; color: #56616C">The person gets a link to set their own password. Until then they show as Invited.</span>
+</div>
+</section>
+</sc-if>
+
+<section aria-label="Member counts" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 14px">
+<div style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 6px"><div style="font-size: 12px; font-weight: 600; color: #56616C">Active</div><div style="letter-spacing: -0.01em; font-weight: 600; font-size: 22px; color: #1F6B3A">{{ nActive }}</div></div>
+<div style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 6px"><div style="font-size: 12px; font-weight: 600; color: #56616C">Invited, not joined yet</div><div style="letter-spacing: -0.01em; font-weight: 600; font-size: 22px; color: #8A5A00">{{ nInvited }}</div></div>
+<div style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 6px"><div style="font-size: 12px; font-weight: 600; color: #56616C">Switched off</div><div style="letter-spacing: -0.01em; font-weight: 600; font-size: 22px; color: #344054">{{ nOff }}</div></div>
+<div style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 6px"><div style="font-size: 12px; font-weight: 600; color: #56616C">Roles</div><div style="letter-spacing: -0.01em; font-weight: 600; font-size: 22px">7</div></div>
+</section>
+
+<section aria-label="Members" style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Members</h2>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 780px">
+<thead><tr><th scope="col" style="width: 30%">Member</th><th scope="col" style="width: 26%">Role</th><th scope="col" style="width: 14%">Status</th><th scope="col" style="width: 16%">Last sign-in</th><th scope="col" style="width: 14%; text-align: right">Action</th></tr></thead>
+<tbody>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="11">
+<tr>
+<th scope="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">{{ r.name }}</span><span style="font-size: 12px; color: #56616C">{{ r.id }}</span></div></th>
+<td>
+<sc-if value="{{ r.fixed }}" hint-placeholder-val="{{ false }}"><span style="font-weight: 600">Owner</span></sc-if>
+<sc-if value="{{ r.editable }}" hint-placeholder-val="{{ true }}"><select aria-label="Role of {{ r.name }}" value="{{ r.role }}" onChange="{{ r.setRole }}" style="width: 100%; height: 44px; padding: 0 8px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit"><option value="accountant">Accountant</option><option value="sales">Sales and dispatch</option><option value="store">Store keeper</option><option value="production">Production supervisor</option><option value="hr">HR and timekeeper</option><option value="viewer">Viewer</option></select></sc-if>
+</td>
+<td><span style="display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; white-space: nowrap; background: {{ r.bg }}; color: {{ r.fg }}">{{ r.status }}</span></td>
+<td style="color: #56616C">{{ r.last }}</td>
+<td style="text-align: right">
+<sc-if value="{{ r.editable }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ r.act }}" style="height: 44px; padding: 0 12px; border: 1px solid #C9CFCB; border-radius: 8px; background: #FFFFFF; color: #17212B; font: inherit; white-space: nowrap">{{ r.actText }}</button></sc-if>
+<sc-if value="{{ r.fixed }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #56616C">Always on</span></sc-if>
+</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<div style="font-size: 13px; color: #56616C">A person who leaves is switched off, never deleted, so their name stays on every bill they made. A role change takes effect on their next page. One person can hold a different role in each company they belong to.</div>
+</section>
+
+<section aria-label="What each role can do" style="background: #FFFFFF; border: 1px solid #E2E7EE; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">What each role can do</h2>
+<span style="font-size: 12px; color: #56616C">Full: add, approve and cancel · Add: see and add · Own: add, and see only their own · View: see only · –: hidden</span>
+</div>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 820px">
+<thead><tr><th scope="col" style="width: 23%">Section</th><th scope="col" style="width: 11%; text-align: center">Owner</th><th scope="col" style="width: 11%; text-align: center">Accountant</th><th scope="col" style="width: 11%; text-align: center">Sales</th><th scope="col" style="width: 11%; text-align: center">Store</th><th scope="col" style="width: 11%; text-align: center">Production</th><th scope="col" style="width: 11%; text-align: center">HR</th><th scope="col" style="width: 11%; text-align: center">Viewer</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight: 500">Sales bills</th><td style="text-align: center; font-weight: 600; color: #0E6B6B">Full</td><td style="text-align: center">Add</td><td style="text-align: center">Add</td><td style="text-align: center; color: #56616C">View</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">View</td></tr>
+<tr><th scope="row" style="font-weight: 500">Receipts and payments</th><td style="text-align: center; font-weight: 600; color: #0E6B6B">Full</td><td style="text-align: center">Add</td><td style="text-align: center; color: #56616C">View</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">View</td></tr>
+<tr><th scope="row" style="font-weight: 500">Purchases</th><td style="text-align: center; font-weight: 600; color: #0E6B6B">Full</td><td style="text-align: center">Add</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center">Add</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">View</td></tr>
+<tr><th scope="row" style="font-weight: 500">Dispatch</th><td style="text-align: center; font-weight: 600; color: #0E6B6B">Full</td><td style="text-align: center">Add</td><td style="text-align: center">Add</td><td style="text-align: center">Add</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">View</td></tr>
+<tr><th scope="row" style="font-weight: 500">Stock</th><td style="text-align: center; font-weight: 600; color: #0E6B6B">Full</td><td style="text-align: center; color: #56616C">View</td><td style="text-align: center; color: #56616C">View</td><td style="text-align: center">Add</td><td style="text-align: center; color: #56616C">View</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">View</td></tr>
+<tr><th scope="row" style="font-weight: 500">Production</th><td style="text-align: center; font-weight: 600; color: #0E6B6B">Full</td><td style="text-align: center; color: #56616C">View</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">View</td><td style="text-align: center">Add</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">View</td></tr>
+<tr><th scope="row" style="font-weight: 500">Maintenance</th><td style="text-align: center; font-weight: 600; color: #0E6B6B">Full</td><td style="text-align: center; color: #56616C">View</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center">Add</td><td style="text-align: center">Add</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">View</td></tr>
+<tr><th scope="row" style="font-weight: 500">Attendance</th><td style="text-align: center; font-weight: 600; color: #0E6B6B">Full</td><td style="text-align: center; color: #56616C">View</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center">Add</td><td style="text-align: center">Add</td><td style="text-align: center; color: #56616C">–</td></tr>
+<tr><th scope="row" style="font-weight: 500">Payroll</th><td style="text-align: center; font-weight: 600; color: #0E6B6B">Full</td><td style="text-align: center">Add</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center">Add</td><td style="text-align: center; color: #56616C">–</td></tr>
+<tr><th scope="row" style="font-weight: 500">Daily Expenses</th><td style="text-align: center; font-weight: 600; color: #0E6B6B">Full</td><td style="text-align: center">Add</td><td style="text-align: center">Own</td><td style="text-align: center">Own</td><td style="text-align: center">Own</td><td style="text-align: center">Own</td><td style="text-align: center; color: #56616C">View</td></tr>
+<tr><th scope="row" style="font-weight: 500">Cash and Bank</th><td style="text-align: center; font-weight: 600; color: #0E6B6B">Full</td><td style="text-align: center">Add</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">View</td></tr>
+<tr><th scope="row" style="font-weight: 500">Reports</th><td style="text-align: center; font-weight: 600; color: #0E6B6B">Full</td><td style="text-align: center; color: #56616C">View</td><td style="text-align: center; color: #56616C">View</td><td style="text-align: center; color: #56616C">View</td><td style="text-align: center; color: #56616C">View</td><td style="text-align: center; color: #56616C">View</td><td style="text-align: center; color: #56616C">View</td></tr>
+<tr><th scope="row" style="font-weight: 500">Customers and suppliers</th><td style="text-align: center; font-weight: 600; color: #0E6B6B">Full</td><td style="text-align: center">Add</td><td style="text-align: center">Add</td><td style="text-align: center; color: #56616C">View</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">View</td></tr>
+<tr><th scope="row" style="font-weight: 500">Items</th><td style="text-align: center; font-weight: 600; color: #0E6B6B">Full</td><td style="text-align: center">Add</td><td style="text-align: center; color: #56616C">View</td><td style="text-align: center">Add</td><td style="text-align: center; color: #56616C">View</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">View</td></tr>
+<tr><th scope="row" style="font-weight: 500">Employees</th><td style="text-align: center; font-weight: 600; color: #0E6B6B">Full</td><td style="text-align: center">Add</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">View</td><td style="text-align: center">Add</td><td style="text-align: center; color: #56616C">–</td></tr>
+<tr><th scope="row" style="font-weight: 500">Other lists</th><td style="text-align: center; font-weight: 600; color: #0E6B6B">Full</td><td style="text-align: center">Add</td><td style="text-align: center; color: #56616C">View</td><td style="text-align: center; color: #56616C">View</td><td style="text-align: center; color: #56616C">View</td><td style="text-align: center; color: #56616C">View</td><td style="text-align: center; color: #56616C">View</td></tr>
+<tr><th scope="row" style="font-weight: 500">Settings and members</th><td style="text-align: center; font-weight: 600; color: #0E6B6B">Full</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">–</td><td style="text-align: center; color: #56616C">–</td></tr>
+</tbody>
+</table>
+</div>
+<div style="font-size: 13px; color: #56616C">These are the seven roles every new company starts with. The rule is checked in the database on every request, so a hidden section cannot be opened by typing its address.</div>
+</section>
+
+<sc-if value="{{ hasTip }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: sticky; bottom: 16px; align-self: center; box-sizing: border-box; max-width: 100%; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 16px; border-radius: 8px; background: #17212B; color: #FFFFFF">
+<span>{{ tip }}</span>
+<button type="button" onClick="{{ closeTip }}" style="height: 44px; padding: 0 14px; border: 1px solid #7E8B97; border-radius: 8px; background: #17212B; color: #FFFFFF; font: inherit; font-weight: 600">OK</button>
+</div>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":2040}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const edits = s.edits || {};
+const added = s.added || [];
+const inv = s.inv || { name: '', id: '', role: 'sales' };
+const base = [
+{ k: 'm1', name: 'You', id: 'owner@example.com', role: 'owner', st: 'on', last: 'Today, 09:12' },
+{ k: 'm2', name: 'Anita J.', id: '98XXXXXX21', role: 'accountant', st: 'on', last: 'Today, 08:40' },
+{ k: 'm3', name: 'Rakesh M.', id: '98XXXXXX34', role: 'sales', st: 'on', last: 'Yesterday' },
+{ k: 'm4', name: 'Farhan A.', id: '97XXXXXX02', role: 'sales', st: 'on', last: '2 days ago' },
+{ k: 'm5', name: 'Pooja T.', id: '96XXXXXX77', role: 'store', st: 'on', last: 'Today, 07:55' },
+{ k: 'm6', name: 'Suresh B.', id: '99XXXXXX15', role: 'production', st: 'on', last: 'Today, 08:05' },
+{ k: 'm7', name: 'Meena L.', id: '98XXXXXX63', role: 'production', st: 'on', last: 'Yesterday' },
+{ k: 'm8', name: 'Kiran D.', id: '97XXXXXX48', role: 'hr', st: 'on', last: 'Today, 08:01' },
+{ k: 'm9', name: 'Chartered accountant', id: 'ca@example.com', role: 'viewer', st: 'on', last: '12 days ago' },
+{ k: 'm10', name: 'Nitin P.', id: '96XXXXXX90', role: 'store', st: 'invited', last: 'Invited 2 days ago' },
+{ k: 'm11', name: 'Lalit R.', id: '98XXXXXX05', role: 'sales', st: 'off', last: 'Left on 30-11-2026' }
+];
+const looks = {
+on: { status: 'Active', bg: '#DDF0E3', fg: '#1F6B3A', actText: 'Switch off' },
+invited: { status: 'Invited', bg: '#FDF0D5', fg: '#8A5A00', actText: 'Send again' },
+off: { status: 'Switched off', bg: '#E4E7EC', fg: '#344054', actText: 'Switch on' }
+};
+const count = { on: 0, invited: 0, off: 0 };
+const change = (k, patch) => {
+const next = Object.assign({}, edits);
+next[k] = Object.assign({}, edits[k] || {}, patch);
+this.setState({ edits: next, tip: '' });
+};
+const rows = base.concat(added).map((m) => {
+const e = edits[m.k] || {};
+const st = e.st || m.st;
+const look = looks[st];
+count[st] += 1;
+const fixed = m.role === 'owner';
+return {
+name: m.name,
+id: m.id,
+role: e.role || m.role,
+fixed: fixed,
+editable: !fixed,
+status: look.status,
+bg: look.bg,
+fg: look.fg,
+last: m.last,
+actText: look.actText,
+setRole: (ev) => change(m.k, { role: ev.target.value }),
+act: () => {
+if (st === 'invited') { this.setState({ tip: 'The invite link is sent again. It stops working once the person sets a password. Not active in this design.' }); return; }
+change(m.k, { st: st === 'on' ? 'off' : 'on' });
+}
+};
+});
+const setInv = (patch) => this.setState({ inv: Object.assign({}, inv, patch), invErr: false });
+const tips = {
+audit: 'Sign-in history: every sign-in, failed attempt and role change in this company, with the time and the person. Nothing can be removed from it. Not active in this design.'
+};
+const t = {};
+Object.keys(tips).forEach((k) => { t[k] = () => this.setState({ tip: tips[k] }); });
+return {
+t: t,
+tip: s.tip || '',
+hasTip: !!s.tip,
+closeTip: () => this.setState({ tip: '' }),
+rows: rows,
+nActive: count.on,
+nInvited: count.invited,
+nOff: count.off,
+inviting: !!s.inviting,
+openInvite: () => this.setState({ inviting: !s.inviting, invErr: false }),
+closeInvite: () => this.setState({ inviting: false, invErr: false }),
+invErr: !!s.invErr,
+inv: {
+name: inv.name,
+id: inv.id,
+role: inv.role,
+setName: (e) => setInv({ name: e.target.value }),
+setId: (e) => setInv({ id: e.target.value }),
+setRole: (e) => setInv({ role: e.target.value })
+},
+sendInvite: () => {
+if (!inv.name.trim() || !inv.id.trim()) { this.setState({ invErr: true }); return; }
+const row = { k: 'a' + (added.length + 1), name: inv.name.trim(), id: inv.id.trim(), role: inv.role, st: 'invited', last: 'Invited just now' };
+this.setState({ added: added.concat([row]), inviting: false, invErr: false, inv: { name: '', id: '', role: 'sales' } });
+}
+};
+}
+}
+</script>
+</body>
+</html>
